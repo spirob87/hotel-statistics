@@ -1,7 +1,16 @@
 # Version where following runs R version 4.2.0 (2022-04-22 ucrt)
 
-# Clear all memory workspace
+# Καθάρισμα της μνήμης του workspace
 rm(list = ls())
+
+# Remove Files
+if (file.exists("DATA1.rds")) {
+	file.remove("DATA1.rds")
+}
+
+if (file.exists("DATA2.rds")) {
+	file.remove("DATA2.rds")
+} 
 
 # Εγκατάσταση του πακέτου xlsx και του rstudioapi
 if (!requireNamespace("xlsx", quietly = TRUE)) {
@@ -49,6 +58,33 @@ current_file_dir <- function(args) {
 	}
 }
 
+print_all_unique_values_per_column <- function(dataframe) {
+	columns = colnames(dataframe)
+	for (column in columns) {
+		cat('---------------------------------------\n')
+		cat(paste('    UNIQUE VALUES ', column, '\n'))
+		cat('---------------------------------------\n')
+		print(unique(dataframe[[column]]))
+		cat('\n')
+		cat('\n')
+		cat('\n')
+	}
+}
+
+
+print_all_summaries_per_column <- function(dataframe) {
+	columns = colnames(dataframe)
+	for (column in columns) {
+		cat('---------------------------------------\n')
+		cat(paste('    SUMMARY ', column, '\n'))
+		cat('---------------------------------------\n')
+		print(summary(dataframe[[column]]))
+		cat('\n')
+		cat('\n')
+		cat('\n')
+	}
+}
+
 # Παίρνω όλα τα arguments που έχω δώσει στην είσοδο όταν εκτέλεσα
 # Rscript.exe <param1> <param2> <param3> (συμπεριλαμβανομένου του script name)
 args <- read_input()
@@ -62,6 +98,7 @@ DATA1 = read.xlsx("Hotel_Data_Survey_2023.xlsx", sheetIndex=1, colClasses = c("n
 
 print("Το αρχείο εισήχθηκε επιτυχώς")
 
+# Μετατροπή των κατηγορικών μεταβλητών σε factors
 DATA1$REGION <- as.factor(DATA1$REGION)
 DATA1$OPERATION <- as.factor(DATA1$OPERATION)
 DATA1$CHAIN <- as.factor(DATA1$CHAIN)
@@ -79,110 +116,44 @@ head(DATA1)
 
 # TODO
 summary(DATA1)
+print_all_summaries_per_column(DATA1)
 
-# Αύξων Αριθμός
-sort(unique(DATA1$aa))
-summary(DATA1$aa)
+# Εκτυπώνει για κάθε μεταβλητή του DATA1 τις μοναδικές τιμές που αυτή μπορεί να πάρει
+# Κατ' ουσίαν τυπώνει το πεδί ορισμού κάθε μεταβλητής του DATA1
+print_all_unique_values_per_column(DATA1)
 
-# Αστέρια
-sort(unique(DATA1$STARS))
-summary(DATA1$STARS)
+# Save datafrane in an RDS file for backup
+saveRDS(DATA1, "DATA1.rds") 
 
-# Περιφέρεια
-unique(DATA1$REGION)
-summary(DATA1$REGION)
-summary(DATA1$REGION)
-
-# Αριθμός δωματίων ξενοδοχείου
-sort(unique(DATA1$ROOMS))
-summary(unique(DATA1$ROOMS))
-
-# Αριθμός κλινών ξενοδοχείου
-sort(unique(DATA1$BEDS))
-summary(unique(DATA1$BEDS))
-
-# Λειτουργία ξενοδοχείου (Εποχική ή Συνεχής)
-unique(DATA1$OPERATION)
-summary(DATA1$OPERATION)
-
-# Ξενοδοχεία που δήλωσαν ότι ανήκουν ή δεν ανήκουν σε ξενοδοχειακή αλυσίδα (YES=ανήκουν, ΝΟ=δεν ανήκουν)
-unique(DATA1$CHAIN)
-summary(DATA1$CHAIN)
-
-# Μήνες λειτουργίας ξενοδοχείου
-unique(DATA1$MONTHS)
-summary(DATA1$MONTHS)
-
-# Μέση τιμή διάθεσης δίκλινου δωματίου Μάιος 2023
-unique(DATA1$ARR0523)
-summary(DATA1$ARR0523)
-
-# Μέση τιμή διάθεσης δίκλινου δωματίου Αύγουστος 2023
-unique(DATA1$ARR0823)
-summary(DATA1$ARR0823)
-
-# Μέση τιμή διάθεσης δίκλινου δωματίου Οκτώβριος 2023
-unique(DATA1$ARR1023)
-summary(DATA1$ARR1023)
-
-# Μέση μηνιαία πληρότητα Μάιος 2023
-unique(DATA1$OR0523)
-summary(DATA1$OR0523)
-
-# Μέση μηνιαία πληρότητα Αύγουστος 2023
-unique(DATA1$OR0823)
-summary(DATA1$OR0823)
-
-# Μέση μηνιαία πληρότητα Οκτώβριος 2023
-unique(DATA1$OR1023)
-summary(DATA1$OR1023)
-
-# Ετήσιος τζίρος ξενοδοχείου 2023
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
-
-# Ποσοστό αλλοδαπών τουριστών 2023
-unique(DATA1$FOREIGNSPCNT)
-summary(DATA1$FOREIGNSPCNT)
-
-# Ξενοδοχεία που δήλωσαν ότι έχουν κρατήσεις μέσω Online Tour Agents (ΟΤΑ) (Booking κλπ)
-unique(DATA1$BOOKINGOTA)
-summary(DATA1$BOOKINGOTA)
-
-# Ποσοστό κρατήσεων μέσω ΟΤΑ
-unique(DATA1$BOOKINGOTAPCNT)
-summary(DATA1$BOOKINGOTAPCNT)
-
-# Ξενοδοχεία που απασχολούν εργαζόμενους με εξαρτημένη σχέση εργασίας (1 απασχολούν, 2 δεν απασχολούν μισθωτούς)
-unique(DATA1$HOTELEMPLOYEES01)
-summary(DATA1$HOTELEMPLOYEES01)
-
-# Αριθμός μισθωτών εργαζομένων στα ξενοδοχεία, Μάιος 2023
-unique(DATA1$EMPLOYEES0523)
-summary(DATA1$EMPLOYEES0523)
-
-# Αριθμός μισθωτών εργαζομένων στα ξενοδοχεία, Αύγουστος 2023
-unique(DATA1$EMPLOYEES0823)
-summary(DATA1$EMPLOYEES0823)
-
-# Ετήσιο άμεσο μισθολογικό κόστος 2023
-unique(DATA1$DIRECTEMPLCOST23)
-summary(DATA1$DIRECTEMPLCOST23)
-
-# Ετήσιο έμμεσο μισθολογικό κόστος 2023
-unique(DATA1$INDIRECTEMPLCOST23)
-summary(DATA1$INDIRECTEMPLCOST23)
-
-
-
-
-
+# Δημιουργία deep copy του DATA1 σε DATA2
+DATA2 <- readRDS("DATA1.rds")
 
 # Θέμα 1β
-DATA1$REGION_TWO <- as.factor(ifelse(DATA1$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "Mainland", "Island"))
-str(DATA1)
-unique(DATA1$REGION_TWO)
-summary(DATA1$REGION_TWO)
+# Δημιουργούμε ένα καινούριο factor όπου αν βρούμε από τη μεταβλητή REGION τιμή για την ηπειρώτική
+# Ελλάδα, τότε επιστρέφουμε το λεκτικό "Mainland" αλλιώς εμφανίζει το λεκτικό "Island"
+DATA2$REGION_TWO <- as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "Mainland", "Island"))
+str(DATA2)
+
+# Επιστρέφουμε τις τιμές και τη σύνοψη της νέας μεταβλητής
+cat('---------------------------------------\n')
+cat(paste('    ', 'UNIQUE VALUES REGION_TWO', '\n'))
+cat('---------------------------------------\n')
+
+unique(DATA2$REGION_TWO)
+
+cat('\n')
+cat('\n')
+cat('\n')
+
+cat('---------------------------------------\n')
+cat(paste('    ', 'SUMMARY REGION_TWO', '\n'))
+cat('---------------------------------------\n')
+
+summary(DATA2$REGION_TWO)
+
+cat('\n')
+cat('\n')
+cat('\n')
 
 
 
@@ -190,27 +161,103 @@ summary(DATA1$REGION_TWO)
 
 
 # θέμα 1c
-median_turnover_stars1 <- median(DATA1$TURNOVER2023[DATA1$STARS == 1], na.rm = TRUE)
-median_turnover_stars2 <- median(DATA1$TURNOVER2023[DATA1$STARS == 2], na.rm = TRUE)
-median_turnover_stars3 <- median(DATA1$TURNOVER2023[DATA1$STARS == 3], na.rm = TRUE)
-median_turnover_stars4 <- median(DATA1$TURNOVER2023[DATA1$STARS == 4], na.rm = TRUE)
-median_turnover_stars5 <- median(DATA1$TURNOVER2023[DATA1$STARS == 5], na.rm = TRUE)
-DATA1$TURNOVER2023 <- ifelse(DATA1$TURNOVER2023 < 1000 & !is.na(DATA1$TURNOVER2023), DATA1$TURNOVER2023 * 1000, DATA1$TURNOVER2023)
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
-DATA1$TURNOVER2023 <- ifelse(is.na(DATA1$TURNOVER2023) & DATA1$STARS==1, median_turnover_stars1, DATA1$TURNOVER2023)
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
-DATA1$TURNOVER2023 <- ifelse(is.na(DATA1$TURNOVER2023) & DATA1$STARS==2, median_turnover_stars2, DATA1$TURNOVER2023)
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
-DATA1$TURNOVER2023 <- ifelse(is.na(DATA1$TURNOVER2023) & DATA1$STARS==3, median_turnover_stars3, DATA1$TURNOVER2023)
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
-DATA1$TURNOVER2023 <- ifelse(is.na(DATA1$TURNOVER2023) & DATA1$STARS==4, median_turnover_stars4, DATA1$TURNOVER2023)
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
-DATA1$TURNOVER2023 <- ifelse(is.na(DATA1$TURNOVER2023) & DATA1$STARS==5, median_turnover_stars5, DATA1$TURNOVER2023)
-unique(DATA1$TURNOVER2023)
-summary(DATA1$TURNOVER2023)
+# Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής TURNOVER2023
+# όπου το αστέρι είναι 1,2,3,4,5
+# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
+# TURNOVER2023 όπου έχει την αντίστοιχη τιμή αστεριού
+median_turnover_stars1 <- median(DATA2$TURNOVER2023[DATA2$STARS == 1], na.rm = TRUE)
+median_turnover_stars2 <- median(DATA2$TURNOVER2023[DATA2$STARS == 2], na.rm = TRUE)
+median_turnover_stars3 <- median(DATA2$TURNOVER2023[DATA2$STARS == 3], na.rm = TRUE)
+median_turnover_stars4 <- median(DATA2$TURNOVER2023[DATA2$STARS == 4], na.rm = TRUE)
+median_turnover_stars5 <- median(DATA2$TURNOVER2023[DATA2$STARS == 5], na.rm = TRUE)
+
+#TODO
+DATA2$TURNOVER2023 <- ifelse(DATA2$TURNOVER2023 < 1000 & !is.na(DATA2$TURNOVER2023), DATA2$TURNOVER2023 * 1000, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==1, median_turnover_stars1, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==2, median_turnover_stars2, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==3, median_turnover_stars3, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==4, median_turnover_stars4, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_turnover_stars5, DATA2$TURNOVER2023)
+
+cat('---------------------------------------\n')
+cat(paste('    ', 'UNIQUE VALUES TURNOVER2023', '\n'))
+cat('---------------------------------------\n')
+
+unique(DATA2$TURNOVER2023)
+
+cat('\n')
+cat('\n')
+cat('\n')
+
+cat('---------------------------------------\n')
+cat(paste('    ', 'SUMMARY TURNOVER2023', '\n'))
+cat('---------------------------------------\n')
+
+summary(DATA2$TURNOVER2023)
+
+cat('\n')
+cat('\n')
+cat('\n')
+
+# θέμα 1d
+# Αριθμός NA ανά στήλη: nas_per_column είναι ένας πίνακας που δείχνει πόσα NA υπάρχουν σε κάθε στήλη του DATA2
+nas_per_column <- colSums(is.na(DATA2))
+
+# Παίρνουμε μόνο εκκείνες της μεταβλητές που έχουν minimum 10 NAs
+columns=which(nas_per_column >= 10)
+print(columns)
+
+counter = 1
+for(num in columns) {
+	column_name = names(columns)[counter]
+	# Εφαρμόζεται μόνο για τις ποσοτικές μεταβλητές
+	if (class(DATA2[[column_name]]) == "numeric") {
+		# Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής column_name της current επανάληψης (iteration of the for loop)
+		# όπου το αστέρι είναι 1,2,3,4,5
+		# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
+		# column_name όπου έχει την αντίστοιχη τιμή αστεριού
+		median_column_stars1 <- median(DATA2[[column_name]][DATA2$STARS == 1], na.rm = TRUE)
+		median_column_stars2 <- median(DATA2[[column_name]][DATA2$STARS == 2], na.rm = TRUE)
+		median_column_stars3 <- median(DATA2[[column_name]][DATA2$STARS == 3], na.rm = TRUE)
+		median_column_stars4 <- median(DATA2[[column_name]][DATA2$STARS == 4], na.rm = TRUE)
+		median_column_stars5 <- median(DATA2[[column_name]][DATA2$STARS == 5], na.rm = TRUE)
+	
+		# DATA2[[column_name]] <- ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
+		# unique(DATA2[[column_name]])
+		# summary(DATA2[[column_name]])
+
+		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==1, median_column_stars1, DATA2[[column_name]])
+		# unique(DATA2[[column_name]])
+		# summary(DATA2[[column_name]])
+
+		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==2, median_column_stars2, DATA2[[column_name]])
+		# unique(DATA2[[column_name]])
+		# summary(DATA2[[column_name]])
+
+		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==3, median_column_stars3, DATA2[[column_name]])
+		# unique(DATA2[[column_name]])
+		# summary(DATA2[[column_name]])
+
+		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==4, median_column_stars4, DATA2[[column_name]])
+		# unique(DATA2[[column_name]])
+		# summary(DATA2[[column_name]])
+
+		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==5, median_column_stars5, DATA2[[column_name]])
+		# unique(DATA2[[column_name]])
+		# summary(DATA2[[column_name]])
+	}
+	counter = counter + 1
+}
+
+print_all_summaries_per_column(DATA2)
+
+# Εκτυπώνει για κάθε μεταβλητή του DATA2 τις μοναδικές τιμές που αυτή μπορεί να πάρει
+# Κατ' ουσίαν τυπώνει το πεδί ορισμού κάθε μεταβλητής του DATA2
+print_all_unique_values_per_column(DATA2)
+
+# Save datafrane in an RDS file for backup
+saveRDS(DATA2, "DATA2.rds") 
+
+attach(readRDS("DATA2.rds"))
+
 
