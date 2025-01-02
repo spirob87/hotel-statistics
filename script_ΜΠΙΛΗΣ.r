@@ -25,7 +25,7 @@ if (!requireNamespace("DescTools", quietly = TRUE)) {
 library(xlsx)
 library(DescTools)
 
-read_input <- function() {
+read_input = function() {
 	if( interactive() ) {
 		# TODO
 		return("C:\\Users\\Bilis\\Desktop\\metaptixiako-oikonomika\\script_ΜΠΙΛΗΣ.r")
@@ -36,13 +36,13 @@ read_input <- function() {
 
 # https://stackoverflow.com/questions/47044068/get-the-path-of-current-script
 # Ορισμός του Path ώστε να παίρνουμε αυτό με βάσει το αρχείο που τρέχουμε
-current_file_dir <- function(args) {
+current_file_dir = function(args) {
 
 	# Βρίσκω το argument που έχω δώσει στην είσοδο το οποίο ξεκινά με --file
 	if (interactive()) {
-		file_arg <- args
+		file_arg = args
 	} else {
-		file_arg <- grep("^--file=", args, value = TRUE)
+		file_arg = grep("^--file=", args, value = TRUE)
 	}
 
 	# Επιστρέφω το αποτέλεσμα
@@ -63,7 +63,7 @@ current_file_dir <- function(args) {
 	}
 }
 
-print_all_unique_values_per_column <- function(dataframe) {
+print_all_unique_values_per_column = function(dataframe) {
 	columns = colnames(dataframe)
 	for (column in columns) {
 		cat('---------------------------------------\n')
@@ -77,7 +77,7 @@ print_all_unique_values_per_column <- function(dataframe) {
 }
 
 
-print_all_summaries_per_column <- function(dataframe) {
+print_all_summaries_per_column = function(dataframe) {
 	columns = colnames(dataframe)
 	for (column in columns) {
 		cat('---------------------------------------\n')
@@ -90,9 +90,69 @@ print_all_summaries_per_column <- function(dataframe) {
 	}
 }
 
+print_variable_unique_values_and_summary = function(variable, variable_name) {
+	# Επιστρέφουμε τις τιμές και τη σύνοψη της μεταβλητής
+	cat('---------------------------------------\n')
+	cat(paste('    ', 'UNIQUE VALUES ', variable_name, '\n'))
+	cat('---------------------------------------\n')
+
+	print(unique(variable))
+
+	cat('\n')
+	cat('\n')
+	cat('\n')
+
+	cat('---------------------------------------\n')
+	cat(paste('    ', 'SUMMARY ', variable_name, '\n'))
+	cat('---------------------------------------\n')
+
+	print(summary(variable))
+
+	cat('\n')
+	cat('\n')
+	cat('\n')
+}
+
+#
+# Υπολογισμός των διαστημάτων εμπιστοσύνης ανά δοθείσα μέθοδο βάσει των Δυωνιμικών Αναλογιών των τιμών της μεταβλητής
+#
+# Παράμετροι:
+#
+# default τιμή για το συντελεστή εμπιστοσύνης 0.95
+# default τιμή μια λίστα με όλες τις τιμές των μεθόδων που ζητείται από το ερώτημα 2α
+# data είναι το data frame
+# column_name είναι το όνομα της μεταβλητής για την οποία θέλουμε να υπολογίσουμε τα διαστήματα εμπιστοσύνης των Δυωνιμικών αναλογιών των τιμών της μεταβλητής
+#
+# Επιστρέφει μια λίστα που αποτελείται από λίστα με κάθε αντικείμενο να είναι ένα vector από 3 συνιστώσες:
+# Συντελεστή Εμπιστοσύνης, το Κάτω Όριο του Διαστήματος Εμπιστοσύνης και το Άνω Όριο του Διαστήματος Εμπιστοσύνης
+#
+calculate_cis_binom = function(data, column_name, conf_level = 0.95, method_to_use = c("wald", "wilson", "agresti-coull", "jeffreys", "pratt")) {
+
+	# Εντοπισμός των μοναδικών τιμών της δωθείσης μεταβλητής column_name
+	unique_column_values = unique(data[[column_name]])
+
+	# Αρχικοποίηση Λίστας Διαστημάτων Εμπιστοσύνης
+	cis = list()
+
+	# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
+	total_count = nrow(data)
+
+	# Για κάθε μοναδική τιμή της δοθείσης μεταβλητής column_name
+	for (val in unique_column_values) {
+
+		# α. Υπολογισμός του πλήθους των παρατηρήσεων της μεταβλητής με τιμή val
+		val_count = sum(data[[column_name]] == val)
+
+		# β. Υπολογισμών και Αποθήκευση των διαστημάτων εμπιστοσύνης για όλες τις 5 δοθείσες μεθόδους του θέματος 2α
+		cis[[val]] = BinomCI(x = val_count, n = total_count, conf_level, method = method_to_use)
+	}
+	
+	return(cis)
+}
+
 # Παίρνω όλα τα arguments που έχω δώσει στην είσοδο όταν εκτέλεσα
 # Rscript.exe <param1> <param2> <param3> (συμπεριλαμβανομένου του script name)
-args <- read_input()
+args = read_input()
 
 # Αρχικοποιώ τον φάκελο από όπου τρέχω το παρόν πρόγραμμα
 setwd(current_file_dir(args))
@@ -104,11 +164,11 @@ DATA1 = read.xlsx("Hotel_Data_Survey_2023.xlsx", sheetIndex=1, colClasses = c("n
 print("Το αρχείο εισήχθηκε επιτυχώς")
 
 # Μετατροπή των κατηγορικών μεταβλητών σε factors
-DATA1$REGION <- as.factor(DATA1$REGION)
-DATA1$OPERATION <- as.factor(DATA1$OPERATION)
-DATA1$CHAIN <- as.factor(DATA1$CHAIN)
-DATA1$HOTELEMPLOYEES01 <- as.factor(DATA1$HOTELEMPLOYEES01)
-DATA1$BOOKINGOTA <- as.factor(DATA1$BOOKINGOTA)
+DATA1$REGION = as.factor(DATA1$REGION)
+DATA1$OPERATION = as.factor(DATA1$OPERATION)
+DATA1$CHAIN = as.factor(DATA1$CHAIN)
+DATA1$HOTELEMPLOYEES01 = as.factor(DATA1$HOTELEMPLOYEES01)
+DATA1$BOOKINGOTA = as.factor(DATA1$BOOKINGOTA)
 
 # Περιγραφή των μεταβλητών κάθε αντικειμένου και των τύπων αυτών των μεταβλητών
 # Καθώς και υποτυπώδη δείγματα των δεδομένων (πώς ξεκινάνε κάθετα), ώστε να έχουμε
@@ -131,36 +191,15 @@ print_all_unique_values_per_column(DATA1)
 saveRDS(DATA1, "DATA1.rds") 
 
 # Δημιουργία deep copy του DATA1 σε DATA2
-DATA2 <- readRDS("DATA1.rds")
+DATA2 = readRDS("DATA1.rds")
 
 # Θέμα 1β
 # Δημιουργούμε ένα καινούριο factor όπου αν βρούμε από τη μεταβλητή REGION τιμή για την ηπειρώτική
 # Ελλάδα, τότε επιστρέφουμε το λεκτικό "Mainland" αλλιώς εμφανίζει το λεκτικό "Island"
-DATA2$REGION_TWO <- as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "Mainland", "Island"))
+DATA2$REGION_TWO = as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "Mainland", "Island"))
 str(DATA2)
 
-# Επιστρέφουμε τις τιμές και τη σύνοψη της νέας μεταβλητής
-cat('---------------------------------------\n')
-cat(paste('    ', 'UNIQUE VALUES REGION_TWO', '\n'))
-cat('---------------------------------------\n')
-
-unique(DATA2$REGION_TWO)
-
-cat('\n')
-cat('\n')
-cat('\n')
-
-cat('---------------------------------------\n')
-cat(paste('    ', 'SUMMARY REGION_TWO', '\n'))
-cat('---------------------------------------\n')
-
-summary(DATA2$REGION_TWO)
-
-cat('\n')
-cat('\n')
-cat('\n')
-
-
+print_variable_unique_values_and_summary(DATA2$REGION_TWO, 'REGION_TWO')
 
 
 
@@ -170,43 +209,26 @@ cat('\n')
 # όπου το αστέρι είναι 1,2,3,4,5
 # Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
 # TURNOVER2023 όπου έχει την αντίστοιχη τιμή αστεριού
-median_turnover_stars1 <- median(DATA2$TURNOVER2023[DATA2$STARS == 1], na.rm = TRUE)
-median_turnover_stars2 <- median(DATA2$TURNOVER2023[DATA2$STARS == 2], na.rm = TRUE)
-median_turnover_stars3 <- median(DATA2$TURNOVER2023[DATA2$STARS == 3], na.rm = TRUE)
-median_turnover_stars4 <- median(DATA2$TURNOVER2023[DATA2$STARS == 4], na.rm = TRUE)
-median_turnover_stars5 <- median(DATA2$TURNOVER2023[DATA2$STARS == 5], na.rm = TRUE)
+median_turnover_stars1 = median(DATA2$TURNOVER2023[DATA2$STARS == 1], na.rm = TRUE)
+median_turnover_stars2 = median(DATA2$TURNOVER2023[DATA2$STARS == 2], na.rm = TRUE)
+median_turnover_stars3 = median(DATA2$TURNOVER2023[DATA2$STARS == 3], na.rm = TRUE)
+median_turnover_stars4 = median(DATA2$TURNOVER2023[DATA2$STARS == 4], na.rm = TRUE)
+median_turnover_stars5 = median(DATA2$TURNOVER2023[DATA2$STARS == 5], na.rm = TRUE)
 
 #TODO
-DATA2$TURNOVER2023 <- ifelse(DATA2$TURNOVER2023 < 1000 & !is.na(DATA2$TURNOVER2023), DATA2$TURNOVER2023 * 1000, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==1, median_turnover_stars1, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==2, median_turnover_stars2, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==3, median_turnover_stars3, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==4, median_turnover_stars4, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 <- ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_turnover_stars5, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(DATA2$TURNOVER2023 < 1000 & !is.na(DATA2$TURNOVER2023), DATA2$TURNOVER2023 * 1000, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==1, median_turnover_stars1, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==2, median_turnover_stars2, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==3, median_turnover_stars3, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==4, median_turnover_stars4, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_turnover_stars5, DATA2$TURNOVER2023)
 
-cat('---------------------------------------\n')
-cat(paste('    ', 'UNIQUE VALUES TURNOVER2023', '\n'))
-cat('---------------------------------------\n')
+print_variable_unique_values_and_summary(DATA2$TURNOVER2023, 'TURNOVER2023')
 
-unique(DATA2$TURNOVER2023)
-
-cat('\n')
-cat('\n')
-cat('\n')
-
-cat('---------------------------------------\n')
-cat(paste('    ', 'SUMMARY TURNOVER2023', '\n'))
-cat('---------------------------------------\n')
-
-summary(DATA2$TURNOVER2023)
-
-cat('\n')
-cat('\n')
-cat('\n')
 
 # θέμα 1d
 # Αριθμός NA ανά στήλη: nas_per_column είναι ένας πίνακας που δείχνει πόσα NA υπάρχουν σε κάθε στήλη του DATA2
-nas_per_column <- colSums(is.na(DATA2))
+nas_per_column = colSums(is.na(DATA2))
 
 # Παίρνουμε μόνο εκκείνες της μεταβλητές που έχουν minimum 10 NAs
 columns=which(nas_per_column >= 10)
@@ -221,35 +243,23 @@ for(num in columns) {
 		# όπου το αστέρι είναι 1,2,3,4,5
 		# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
 		# column_name όπου έχει την αντίστοιχη τιμή αστεριού
-		median_column_stars1 <- median(DATA2[[column_name]][DATA2$STARS == 1], na.rm = TRUE)
-		median_column_stars2 <- median(DATA2[[column_name]][DATA2$STARS == 2], na.rm = TRUE)
-		median_column_stars3 <- median(DATA2[[column_name]][DATA2$STARS == 3], na.rm = TRUE)
-		median_column_stars4 <- median(DATA2[[column_name]][DATA2$STARS == 4], na.rm = TRUE)
-		median_column_stars5 <- median(DATA2[[column_name]][DATA2$STARS == 5], na.rm = TRUE)
+		median_column_stars1 = median(DATA2[[column_name]][DATA2$STARS == 1], na.rm = TRUE)
+		median_column_stars2 = median(DATA2[[column_name]][DATA2$STARS == 2], na.rm = TRUE)
+		median_column_stars3 = median(DATA2[[column_name]][DATA2$STARS == 3], na.rm = TRUE)
+		median_column_stars4 = median(DATA2[[column_name]][DATA2$STARS == 4], na.rm = TRUE)
+		median_column_stars5 = median(DATA2[[column_name]][DATA2$STARS == 5], na.rm = TRUE)
 	
-		# DATA2[[column_name]] <- ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
-		# unique(DATA2[[column_name]])
-		# summary(DATA2[[column_name]])
+		# DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
 
-		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==1, median_column_stars1, DATA2[[column_name]])
-		# unique(DATA2[[column_name]])
-		# summary(DATA2[[column_name]])
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==1, median_column_stars1, DATA2[[column_name]])
 
-		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==2, median_column_stars2, DATA2[[column_name]])
-		# unique(DATA2[[column_name]])
-		# summary(DATA2[[column_name]])
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==2, median_column_stars2, DATA2[[column_name]])
 
-		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==3, median_column_stars3, DATA2[[column_name]])
-		# unique(DATA2[[column_name]])
-		# summary(DATA2[[column_name]])
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==3, median_column_stars3, DATA2[[column_name]])
 
-		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==4, median_column_stars4, DATA2[[column_name]])
-		# unique(DATA2[[column_name]])
-		# summary(DATA2[[column_name]])
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==4, median_column_stars4, DATA2[[column_name]])
 
-		DATA2[[column_name]] <- ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==5, median_column_stars5, DATA2[[column_name]])
-		# unique(DATA2[[column_name]])
-		# summary(DATA2[[column_name]])
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==5, median_column_stars5, DATA2[[column_name]])
 	}
 	counter = counter + 1
 }
@@ -265,6 +275,7 @@ saveRDS(DATA2, "DATA2.rds")
 
 attach(readRDS("DATA2.rds"))
 
-
+# θέμα 2a
+print(calculate_cis_binom(DATA2, 'REGION_TWO'))
 
 
