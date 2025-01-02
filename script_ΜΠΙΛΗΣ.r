@@ -12,13 +12,18 @@ if (file.exists("DATA2.rds")) {
 	file.remove("DATA2.rds")
 } 
 
-# Εγκατάσταση του πακέτου xlsx και του rstudioapi
+# Εγκατάσταση του πακέτου xlsx και του DescTools
 if (!requireNamespace("xlsx", quietly = TRUE)) {
   install.packages("xlsx", repos = "https://cran.rstudio.com/")
 }
 
-# Εισαγωγή Βιβλιοθηκών xlsx και rstudioapi
+if (!requireNamespace("DescTools", quietly = TRUE)) {
+  install.packages("DescTools", repos = "https://cran.rstudio.com/")
+}
+
+# Εισαγωγή Βιβλιοθηκών xlsx και DescTools
 library(xlsx)
+library(DescTools)
 
 read_input <- function() {
 	if( interactive() ) {
@@ -259,5 +264,7 @@ print_all_unique_values_per_column(DATA2)
 saveRDS(DATA2, "DATA2.rds") 
 
 attach(readRDS("DATA2.rds"))
+
+
 
 
