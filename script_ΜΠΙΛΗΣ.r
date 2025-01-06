@@ -113,6 +113,73 @@ print_variable_unique_values_and_summary = function(variable, variable_name) {
 	cat('\n')
 }
 
+calculate_all_basic_stats = function(data) {
+	# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
+	total_count = nrow(data)
+
+	# Αρχικοποίηση στατιστικών
+	fivenum=list()
+	sample_sd=list()
+	pop_sd=list()
+	sample_CV=list()
+	pop_CV=list()
+	MAD_mean=list()
+	MAD_median=list()
+	columns = names(data)
+	for (column in columns) {
+		if (class(data[[column]]) == "numeric") {
+			fivenum[[column]] = fivenum(data[[column]], na.rm=TRUE)
+			sample_sd[[column]] = sd(data[[column]], na.rm=TRUE)
+			pop_sd[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm=TRUE)
+			sample_CV[[column]] = sd(data[[column]], na.rm=TRUE)/mean(data[[column]])
+			pop_CV[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm=TRUE)/mean(data[[column]])
+			MAD_mean[[column]] = MAD(data[[column]], center=mean(data[[column]],na.rm=TRUE),na.rm=TRUE)
+			MAD_median[[column]] = MAD(data[[column]], center=median(data[[column]],na.rm=TRUE),na.rm=TRUE)
+		}
+	}
+	return(list(fivenum=fivenum, sample_sd=sample_sd, pop_sd=pop_sd, sample_CV=sample_CV, pop_CV=pop_CV, MAD_mean=MAD_mean, MAD_median=MAD_median))
+}
+
+print_statistics_for_all_columns = function(all_stats, column_names) {
+	for(column_name in column_names) {
+		cat('---------------------------------------\n')
+		cat(paste('    ', 'Basic Statistics ', column_name, '\n'))
+		cat('---------------------------------------\n')
+
+		print(all_stats[['fivenum']][[column_name]])
+		cat('\n')
+		cat('\n')
+		print(all_stats[['sample_sd']][[column_name]])
+		cat('\n')
+		cat('\n')
+		print(all_stats[['pop_sd']][[column_name]])
+		cat('\n')
+		cat('\n')
+		print(all_stats[['sample_CV']][[column_name]])
+		cat('\n')
+		cat('\n')
+		print(all_stats[['pop_CV']][[column_name]])
+		cat('\n')
+		cat('\n')
+		print(all_stats[['MAD_mean']][[column_name]])
+		cat('\n')
+		cat('\n')
+		print(all_stats[['MAD_median']][[column_name]])
+
+		cat('\n')
+		cat('\n')
+		cat('\n')
+		cat('\n')
+		cat('\n')
+		cat('\n')
+
+	}
+	cat('xaxa\n')
+	cat('xaxa\n')
+	cat('xaxa\n')
+
+}
+
 #
 # Υπολογισμός των διαστημάτων εμπιστοσύνης ανά δοθείσα μέθοδο βάσει των Δυωνιμικών Αναλογιών των τιμών της μεταβλητής
 #
@@ -277,5 +344,7 @@ attach(readRDS("DATA2.rds"))
 
 # θέμα 2a
 print(calculate_cis_binom(DATA2, 'REGION_TWO'))
+
+all_stats = calculate_all_basic_stats(DATA2)
 
 
