@@ -469,6 +469,54 @@ with(DATA2, {
 	# Χρήσιμα Διαγράμματα για κάθε μεταβλητή
 	useful_plots(DATA2, all_stats)
 
+	#θέμα 4
+	cat('--------------------------------------------------------------------------------\n')
+	cat('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Κατηγορία ξενοδοχείου\n')
+	cat('--------------------------------------------------------------------------------\n')
+	
+	# Δημιουργία νέου παραθύρου για plots
+	dev.new()
+
+	boxplot(DATA2[['ARR0523']] ~ DATA2[['STARS']], # draw boxplots by group
+		ylab= names(DATA2[['ARR0523']]), # rename y-axis with variable's name
+		xlab= "STARS", main = 'ARR0523'
+	)
+
+	cat('--------------\n')
+	cat('var.equal=TRUE\n')
+	cat('--------------\n')
+	print(oneway.test(DATA2[['ARR0523']] ~ DATA2[['STARS']], var.equal=TRUE))
+
+	cat('---------------\n')
+	cat('var.equal=FALSE\n')
+	cat('---------------\n')
+	print(oneway.test(DATA2[['ARR0523']] ~ DATA2[['STARS']], var.equal=FALSE))
+	
+	
+	
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+
+	# Δημιουργία νέου παραθύρου για plots
+	dev.new()
+	
+	boxplot(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], # draw boxplots by group
+		ylab= names(DATA2[['ARR0523']]), # rename y-axis with variable's name
+		xlab= "OPERATION", main = 'ARR0523'
+	)
+
+	cat('--------------\n')
+	cat('var.equal=TRUE\n')
+	cat('--------------\n')
+	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=TRUE))
+
+	cat('---------------\n')
+	cat('var.equal=FALSE\n')
+	cat('---------------\n')
+	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=FALSE))
+
+
 })
 
 # Επαναφορά όλων των Warnings
