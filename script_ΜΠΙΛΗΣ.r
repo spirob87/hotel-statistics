@@ -72,7 +72,7 @@ library(tcltk)
 read_input = function() {
 	repeat {
 		# Prompt the user to select a file
-		cat("Please select an xlsx file:\n")
+		cat("Παρακαλώ διαλέξτε ένα xlsx αρχείο:\n")
 		xlsx_path = tclvalue(tkgetOpenFile(title = "Επέλεξε ένα .xlsx αρχείο που περιέχει τα μορφοποιημένα data"))
 
 		# Ελέγχω αν ο χρήστης πάτησε το άκυρο ή αν ο χρήστης πάτησε το X ή αν το extension του αρχείου δεν είναι xlsx
@@ -155,11 +155,12 @@ xlsx_path = read_input()
 sink("output.txt", split = TRUE)
 
 # Διάβασμα του xlsx σε Data Frame
-DATA1 = read.xlsx(xlsx_path, sheetIndex=1, colClasses = c("numeric", "numeric", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"))
+DATA1 = read.xlsx(xlsx_path, sheetIndex=1, colClasses = c("numeric", "character", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"))
 
 print("Το αρχείο εισήχθηκε επιτυχώς")
 
 # Μετατροπή των κατηγορικών μεταβλητών σε factors
+DATA1$STARS = as.factor(DATA1$STARS)
 DATA1$REGION = as.factor(DATA1$REGION)
 DATA1$OPERATION = as.factor(DATA1$OPERATION)
 DATA1$CHAIN = as.factor(DATA1$CHAIN)
@@ -339,11 +340,15 @@ with(DATA2, {
 		skews = list()
 		kurtosis = list()
 		ginis = list()
+		means = list()
 
 		# Παίρνω τα ονόματα των στηλών από το data frame Προκειμένου να κάνω loop παρακάτω
 		columns = names(data)
 		for (column in columns) {
 			if (class(data[[column]]) == "numeric") {
+				# Υπολογισμός μέσου όρου
+				means[[column]] = mean(data[[column]], na.rm = TRUE)
+
 				# Υπολογισμός των ποσοστημορίων
 				fivenum[[column]] = fivenum(data[[column]], na.rm = TRUE)
 
@@ -382,7 +387,7 @@ with(DATA2, {
 
 			}
 		}
-		return(list(fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis))
+		return(list(means = means, fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis))
 	}
 
 	# Για κάθε κολόνα εκτυπώνω το συγκεκριμένο τύπο από plots που περιγράφεται από τη μεταβλητή plot_type
@@ -469,6 +474,9 @@ with(DATA2, {
 				print(paste('Μέγιστο: ', all_stats[['fivenum']][[column_name]][5]))
 				cat('\n')
 				cat('\n')
+				print(paste('Μέσος όρος: ', all_stats[['means']][[column_name]]))
+				cat('\n')
+				cat('\n')
 				print(paste('Δειγματική Τυπική Απόκλιση: ', all_stats[['sample_sd']][[column_name]]))
 				cat('\n')
 				cat('\n')
@@ -507,9 +515,6 @@ with(DATA2, {
 	
 	}
 
-	# θέμα 2a
-	print(calculate_cis_binom(DATA2, 'REGION_TWO'))
-
 	# Υπολογισμός διάφορων στατιστικών πάνω στο DATA2
 	all_stats = calculate_all_basic_stats(DATA2)
 	print_statistics_for_all_columns(all_stats, names(DATA2))
@@ -519,6 +524,11 @@ with(DATA2, {
 	num_of_buckets = 10
 	useful_plots(DATA2, all_stats, num_of_buckets)
 
+	# θέμα 2a
+	print(calculate_cis_binom(DATA2, 'REGION_TWO'))
+
+	
+
 	#θέμα 4
 	cat('---------------------------------------------------------------------------------------\n')
 	cat(paste('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου\n'))
@@ -526,22 +536,76 @@ with(DATA2, {
 
 	# Δημιουργία νέου παραθύρου για plots
 	dev.new()
+	# Divide plotting area into 1 rows and 2 columns
+	par(mfrow = c(1, 2))
+
 	
 	#θέμα 4α
-	boxplot(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], # draw boxplots by group
-		ylab= names(DATA2[['ARR0523']]), # rename y-axis with variable's name
+	boxplot(DATA2$ARR0523 ~ DATA2$OPERATION, # draw boxplots by group
+		ylab= names(DATA2$ARR0523), # rename y-axis with variable's name
 		xlab= "OPERATION", main = 'ARR0523'
 	)
 
 	cat('--------------\n')
-	cat('var.equal=TRUE\n')
+	cat('ARR0523 - OPERATION Πίνακας ANOVA\n')
 	cat('--------------\n')
-	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=TRUE))
+	flipper_ANOVA = aov(DATA2$ARR0523 ~ DATA2$OPERATION, data = DATA2)
+	print(flipper_ANOVA)
+	cat('\n')
+	cat('\n')
+	cat('--------------\n')
+	cat('ARR0523 - OPERATION TukeyHSD\n')
+	cat('--------------\n')
+	print(TukeyHSD(flipper_ANOVA))
+	plot(TukeyHSD(flipper_ANOVA))
+	cat('\n')
+	cat('\n')
+	# Η διακύμανση λόγω του τύπου λειτουργίας είναι μικρή σε σχέση με την υπολειμματική διακύμανση, κάτι που ενισχύει την παραπάνω ανάλυση.
+
+	dev.new()
+	par(mfrow= c(1, 2))
+	hist(flipper_ANOVA$residuals)
+	qqplot(rnorm(length(flipper_ANOVA$residuals)), flipper_ANOVA$residuals)
+	cat('--------------\n')
+	cat('ARR0523 - OPERATION shappiro test - Έλεγχος Κανονικότητας\n')
+	cat('--------------\n')
+	cat('\n')
+	cat('\n')
+	print(shapiro.test(flipper_ANOVA$residuals))
+	cat('\n')
+	cat('\n')
+	# Ο W-στατιστικός είναι 0.72877 και η p-τιμή είναι πολύ μικρότερη από το 2.2e-16.
+	# Αυτό υποδηλώνει ότι τα υπολείμματα δεν ακολουθούν κανονική κατανομή, καθώς η p-τιμή είναι εξαιρετικά μικρή, και επομένως απορρίπτουμε την υπόθεση κανονικότητας.
+	# Τα υπολείμματα δεν ακολουθούν κανονική κατανομή, πράγμα που σημαίνει ότι τα αποτελέσματα της ANOVA ενδέχεται να είναι λιγότερο αξιόπιστα, καθώς η κανονικότητα είναι μια βασική προϋπόθεση για τη χρήση αυτής της ανάλυσης.
+
+	cat('--------------\n')
+	cat('ARR0523 - OPERATION wilcox test\n')
+	cat('--------------\n')
+	cat('\n')
+	cat('\n')
+	print(wilcox.test(DATA2$ARR0523 ~ DATA2$OPERATION))
+	cat('\n')
+	cat('\n')
+	# The Wilcoxon rank sum test suggests that the two groups (likely SEASONAL vs. YEARROUND) do not differ significantly in terms of their distribution, as indicated by the high p-value.
+
+	cat('--------------\n')
+	cat('ARR0523 - OPERATION Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων\n')
+	cat('--------------\n')
+	cat('\n')
+	cat('\n')
+	print(LeveneTest(DATA2$ARR0523 ~ DATA2$OPERATION))
+	cat('\n')
+	cat('\n')
 
 	cat('---------------\n')
-	cat('var.equal=FALSE\n')
+	cat('ARR0523 - OPERATION ANOVA var.equal=FALSE\n')
 	cat('---------------\n')
-	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=FALSE))
+	print(oneway.test(DATA2$ARR0523 ~ DATA2$OPERATION, var.equal=FALSE))
+	cat('\n')
+	cat('\n')
+	# Και στις δύο περιπτώσεις, το p-value είναι μεγαλύτερο από το 0.05, οπότε δεν παρατηρείται στατιστικά σημαντική διαφορά στις μέσες τιμές.
+
+	# Δεν εντοπίζεται στατιστικά σημαντική διαφορά στη μέση τιμή διάθεσης δίκλινου δωματίου τον Μάιο μεταξύ ξενοδοχείων εποχικής και ετήσιας λειτουργίας, καθώς όλα τα p-values είναι μεγαλύτερα από το όριο σημαντικότητας (0.05). Οι μικρές διαφορές στις μέσες τιμές (86.23 έναντι 81.10) είναι πιθανό να οφείλονται σε τυχαία διακύμανση.
 
 	#θέμα 4β
 	cat('--------------------------------------------------------------------------------\n')
@@ -549,7 +613,7 @@ with(DATA2, {
 	cat('--------------------------------------------------------------------------------\n')
 
 	# Ορισμός των στοιχείων
-	elements = unique(DATA2[['STARS']])
+	elements = unique(DATA2$STARS)
 
 	# Δημιουργία όλων των συνδυασμών ανά 2
 	combinations = combn(elements, 2)
@@ -567,10 +631,6 @@ with(DATA2, {
 		condition = ""
 		for (j in 1:num_of_rows) {
 			condition = paste(condition, 'DATA2$STARS != ', row[j], ifelse(j == num_of_rows, "", " & "))
-			# for (condition in conditions) {
-			#  result = eval(parse(text = condition))
-			#  results = c(results, result)  # Store the result of the condition
-			# }
 		}
 
 		# Add the new row
@@ -580,26 +640,46 @@ with(DATA2, {
 	for (i in 1:nrow(conditions_combinations_matrix)) {
 		data = subset(DATA2, eval(parse(text = conditions_combinations_matrix[i])))
 		data$STARS = factor(data$STARS)
-		str(data)
 	}
 	
-	# Δημιουργία νέου παραθύρου για plots ANOVA
+	# Δημιουργία νέου παραθύρου για plots
 	dev.new()
+	# Divide plotting area into 1 rows and 2 columns
+	par(mfrow = c(1, 2))
 
-	boxplot(DATA2[['ARR0523']] ~ DATA2[['STARS']], # draw boxplots by group
-		ylab= names(DATA2[['ARR0523']]), # rename y-axis with variable's name
+	boxplot(DATA2$ARR0523 ~ DATA2$STARS, # draw boxplots by group
+		ylab= names(DATA2$ARR0523), # rename y-axis with variable's name
 		xlab= "STARS", main = 'ARR0523'
 	)
 
 	cat('--------------\n')
-	cat('var.equal=TRUE\n')
+	cat('ARR0523 - STARS var.equal=TRUE\n')
 	cat('--------------\n')
-	print(oneway.test(DATA2[['ARR0523']] ~ DATA2[['STARS']], var.equal=TRUE))
+	print(oneway.test(DATA2$ARR0523 ~ DATA2$STARS, var.equal=TRUE))
+	cat('\n')
+	cat('\n')
 
 	cat('---------------\n')
-	cat('var.equal=FALSE\n')
+	cat('ARR0523 - STARS var.equal=FALSE\n')
 	cat('---------------\n')
-	print(oneway.test(DATA2[['ARR0523']] ~ DATA2[['STARS']], var.equal=FALSE))
+	print(oneway.test(DATA2$ARR0523 ~ DATA2$STARS, var.equal=FALSE))
+	cat('\n')
+	cat('\n')
+
+	cat('--------------\n')
+	cat('ARR0523 - STARS Πίνακας ANOVA\n')
+	cat('--------------\n')
+	flipper_ANOVA = aov(DATA2$ARR0523 ~ DATA2$STARS, data = DATA2)
+	print(flipper_ANOVA)
+	cat('\n')
+	cat('\n')
+	cat('--------------\n')
+	cat('ARR0523 - STARS TukeyHSD\n')
+	cat('--------------\n')
+	print(TukeyHSD(flipper_ANOVA))
+	plot(TukeyHSD(flipper_ANOVA))
+	cat('\n')
+	cat('\n')
 
 })
 
