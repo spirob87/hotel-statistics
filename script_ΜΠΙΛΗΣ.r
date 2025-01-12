@@ -1,4 +1,4 @@
-# Version where following runs R version 4.2.0 (2022-04-22 ucrt)
+# Version της R, που το παρόν πρόγραμμα τρέχει: version 4.2.0 (2022-04-22 ucrt)
 
 # Καθάρισμα της μνήμης του workspace
 rm(list = ls())
@@ -8,22 +8,25 @@ rm(list = ls())
 # Παίρνω από τις μεταβλητές περιβάλλοντος την JAVA_HOME για να ελέγξω
 # αν υπάρχει ήδη. Αν όντως υπάρχει ήδη τότε δε την εισάγω. Αν δεν υπάρχει
 # πρέπει να την εισάγω
-JAVA_PATH_DEF <- Sys.getenv("JAVA_HOME")
+JAVA_PATH_DEF = Sys.getenv("JAVA_HOME")
 
 if (JAVA_PATH_DEF == "") {
 	# TODO
 	JAVA_PATH_DEF = "C:\\Program Files\\Java\\jre1.8.0_431"
 
-	# Set the JAVA_HOME environment variable
+	# Αρχικοποιώ τη μεταβλητή περιβάλλοντος JAVA_HOME
 	Sys.setenv(JAVA_HOME = JAVA_PATH_DEF)  # Replace with your Java installation path
 
-	# Append Java bin directory to PATH
+	# Βάζω το bin path της JAVA_HOME στη μεταβλητή περιβάλλοντος PATH. Οι μεταβλητές περιβάλλοντος στο PATH είναι διαχωρισμένες με το ;
 	Sys.setenv(PATH = paste(Sys.getenv("PATH"), paste(JAVA_PATH_DEF, "\\bin", sep = ""), sep = ";"))
 
 }
 
-path_pc <- Sys.getenv("PATH")
+# Διάβασμα σε μεταβλητή της μεταβλητής περιβάλλοντος PATH
+path_pc = Sys.getenv("PATH")
 
+# Ελέγχω αν η μεταβλητή περιβάλλοντος JAVA_HOME είναι ορισμένη μέσα στο PATH. ΑΝ οχι τότε την προσθέτω όπως κάναμε παραπάνω
+# Βάζω το bin path της JAVA_HOME στη μεταβλητή περιβάλλοντος PATH. Οι μεταβλητές περιβάλλοντος στο PATH είναι διαχωρισμένες με το ;
 if (grepl(JAVA_PATH_DEF, path_pc)) {
 	# Append Java bin directory to PATH
 	Sys.setenv(PATH = paste(Sys.getenv("PATH"), paste(JAVA_PATH_DEF, "\\bin", sep = ""), sep = ";"))
@@ -33,7 +36,7 @@ if (grepl(JAVA_PATH_DEF, path_pc)) {
 # Απενεργοποίηση όλων των warnings (κυρίως επειδή βγαίνουν από τα import με την εντολή library)
 options(warn = -1)
 
-# Remove Files
+# Διαγραφή των παλιών rds files
 if (file.exists("DATA1.rds")) {
 	removed = file.remove("DATA1.rds")
 }
@@ -42,7 +45,7 @@ if (file.exists("DATA2.rds")) {
 	removed = file.remove("DATA2.rds")
 } 
 
-# Εγκατάσταση του πακέτου xlsx και του DescTools
+# Εγκατάσταση των πακέτων. Η εγκατάσταση γίνεται μόνο αν δεν υπάρχουν
 if (!requireNamespace("xlsx", quietly = TRUE)) {
   install.packages("xlsx", repos = "https://cran.rstudio.com/")
 }
@@ -70,21 +73,21 @@ read_input = function() {
 	repeat {
 		# Prompt the user to select a file
 		cat("Please select an xlsx file:\n")
-		xlsx_path <- tclvalue(tkgetOpenFile(title = "Επέλεξε ένα .xlsx αρχείο που περιέχει τα μορφοποιημένα data"))
+		xlsx_path = tclvalue(tkgetOpenFile(title = "Επέλεξε ένα .xlsx αρχείο που περιέχει τα μορφοποιημένα data"))
 
-		# Check if the user canceled
+		# Ελέγχω αν ο χρήστης πάτησε το άκυρο ή αν ο χρήστης πάτησε το X ή αν το extension του αρχείου δεν είναι xlsx
 		if (xlsx_path != "" && tools::file_ext(xlsx_path) == "xlsx") {
-			# Valid file selected
+			# Επιλογή έγκυρου αρχείου
 			break
 		} else {
-			# User canceled, re-prompt
-			cat("You must select a file. Try again.\n")
+			cat("Πρέπει να διαλέξεις ένα αρχείο. Προσπάθεισε ξανά\n")
 		}
 	}
 
 	# Κάνω το Parent directory να είναι το path του xlsx αρχείου από
 	# το οποίο διαβάζω τα δεδομένα
 	setwd(dirname(xlsx_path))
+
 	return(xlsx_path)
 }
 
@@ -148,6 +151,9 @@ print_variable_unique_values_and_summary = function(variable, variable_name) {
 #
 xlsx_path = read_input()
 
+# Η έξοδοες του προγράμματος πηγαίνει τόσο στο παρακάτω αρχείο όσο και στην κονσόλα (split = TRUE)
+sink("output.txt", split = TRUE)
+
 # Διάβασμα του xlsx σε Data Frame
 DATA1 = read.xlsx(xlsx_path, sheetIndex=1, colClasses = c("numeric", "numeric", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"))
 
@@ -210,8 +216,10 @@ median_turnover_stars3 = median(DATA2$TURNOVER2023[DATA2$STARS == 3], na.rm = TR
 median_turnover_stars4 = median(DATA2$TURNOVER2023[DATA2$STARS == 4], na.rm = TRUE)
 median_turnover_stars5 = median(DATA2$TURNOVER2023[DATA2$STARS == 5], na.rm = TRUE)
 
-#TODO
+# Αν ο ετήσιος τζίρος είναι μικρότερος από 1000 και δεν είναι ΝΑ τότε πολλαπλασιάζω κάθε τιμή της αντίστοιχης στήλης TURNOVER2023 με το 1000
 DATA2$TURNOVER2023 = ifelse(DATA2$TURNOVER2023 < 1000 & !is.na(DATA2$TURNOVER2023), DATA2$TURNOVER2023 * 1000, DATA2$TURNOVER2023)
+# Για κάθε σύνολο ΝΑ τιμών του TURNOVER2023 όπου η κατηγορία του ξενοδοχείου είναι ενός αστέρα Θέτω τον αντίστοιχο median που υπολόγισα παραπάνω
+# To ίδιο εφαρμόζω και για τα άλλα ΝΑ σύνολα τιμών του TURNOVER2023 με βάσει τις άλλες 4 τιμές κατηγορίας ξενοδοχείου
 DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==1, median_turnover_stars1, DATA2$TURNOVER2023)
 DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==2, median_turnover_stars2, DATA2$TURNOVER2023)
 DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==3, median_turnover_stars3, DATA2$TURNOVER2023)
@@ -219,7 +227,6 @@ DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==4, median_t
 DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_turnover_stars5, DATA2$TURNOVER2023)
 
 print_variable_unique_values_and_summary(DATA2$TURNOVER2023, 'TURNOVER2023')
-
 
 # θέμα 1d
 # Αριθμός NA ανά στήλη: nas_per_column είναι ένας πίνακας που δείχνει πόσα NA υπάρχουν σε κάθε στήλη του DATA2
@@ -317,38 +324,70 @@ with(DATA2, {
 		return(cis)
 	}
 
-	
-	# TODO
 	calculate_all_basic_stats = function(data) {
 		# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
 		total_count = nrow(data)
 	
 		# Αρχικοποίηση στατιστικών
-		fivenum=list()
-		sample_sd=list()
-		pop_sd=list()
-		sample_CV=list()
-		pop_CV=list()
-		MAD_mean=list()
-		MAD_median=list()
+		fivenum = list()
+		sample_sd = list()
+		pop_sd = list()
+		sample_CV = list()
+		pop_CV = list()
+		MAD_mean = list()
+		MAD_median = list()
+		skews = list()
+		kurtosis = list()
+		ginis = list()
+
+		# Παίρνω τα ονόματα των στηλών από το data frame Προκειμένου να κάνω loop παρακάτω
 		columns = names(data)
 		for (column in columns) {
 			if (class(data[[column]]) == "numeric") {
-				fivenum[[column]] = fivenum(data[[column]], na.rm=TRUE)
-				sample_sd[[column]] = sd(data[[column]], na.rm=TRUE)
-				pop_sd[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm=TRUE)
-				sample_CV[[column]] = sd(data[[column]], na.rm=TRUE)/mean(data[[column]])
-				pop_CV[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm=TRUE)/mean(data[[column]])
-				MAD_mean[[column]] = MAD(data[[column]], center=mean(data[[column]],na.rm=TRUE),na.rm=TRUE)
-				MAD_median[[column]] = MAD(data[[column]], center=median(data[[column]],na.rm=TRUE),na.rm=TRUE)
+				# Υπολογισμός των ποσοστημορίων
+				fivenum[[column]] = fivenum(data[[column]], na.rm = TRUE)
+
+				# Υπολογισμός της δειγματικής τυπικής απόκλισης
+				sample_sd[[column]] = sd(data[[column]], na.rm = TRUE)
+
+				# Υπολογισμός της πληθυσμιακής τυπικής απόκλισης
+				pop_sd[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm = TRUE)
+
+				# Υπολογισμός της δειγματικής μεταβλητότητας
+				sample_CV[[column]] = CoefVar(data[[column]], weights = NULL, unbiased = TRUE, na.rm = TRUE)
+
+				# Υπολογισμός της πληθυσμιακής μεταβλητότητας
+				pop_CV[[column]] = CoefVar(data[[column]], weights = NULL, unbiased = FALSE, na.rm = TRUE)
+
+				# Υπολογισμός αποκλίσεων από το μέσο όρο
+				MAD_mean[[column]] = MeanAD(data[[column]], weights = NULL, center = Mean, na.rm = TRUE)
+
+				# Υπολογισμός αποκλίσεων από τη διάμεσο
+				MAD_median[[column]] = MAD(data[[column]], weights = NULL, center = Median, na.rm = TRUE, low = FALSE, high = FALSE)
+
+				# Υπολογισμός σκεδασιμότητας
+				# method = 1: g_1 = m_3 / m_2^(3/2)
+				# m_3 = κεντρική ροπή 3ης τάξης = Ε[(Χ-μ)^3]
+				# method = 3: b_1 = m_3 / s^3 = g_1 ((n-1)/n)^(3/2)
+				skews[[column]] = Skew(data[[column]], weights = NULL, na.rm = TRUE, method = 3)
+
+				# Υπολογισμός κυρτότητας
+				# method = 1: g_2 = (m_4 / m_2^2) - 3
+				# m_2 = κεντρική ροπή 2ης τάξης = Ε[(Χ-μ)^2]
+				# method = 3: b_2 = m_4 / s^4 - 3 = (g_2 + 3) (1 - 1/n)^2 - 3
+				kurtosis[[column]] = Kurt(data[[column]], weights = NULL, na.rm = TRUE, method = 3)
+
+				# Υπολογισμός συντελεστή Gini
+				ginis[[column]] = Gini(data[[column]], na.rm = TRUE)
+
 			}
 		}
-		return(list(fivenum=fivenum, sample_sd=sample_sd, pop_sd=pop_sd, sample_CV=sample_CV, pop_CV=pop_CV, MAD_mean=MAD_mean, MAD_median=MAD_median))
+		return(list(fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis))
 	}
 
 	# Για κάθε κολόνα εκτυπώνω το συγκεκριμένο τύπο από plots που περιγράφεται από τη μεταβλητή plot_type
 	# Τα plots τυπώνονται ανά figure με 2 γραμμές και 3 στήλες και αποθηκεύονται σε εικόνες PNG με όνομα που βασίζεται στον τύπο του Plot και έναν αύξων αριθμό
-	do_specific_plot_for_every_column = function(data, column_names, plot_type, all_stats) {
+	do_specific_plot_for_every_column = function(data, column_names, plot_type, all_stats, num_of_buckets) {
 		counter = 0
 		num_new_plots = 0
 		# hist για αριθμητικές τιμές
@@ -384,7 +423,7 @@ with(DATA2, {
 					max_column_value = all_stats[['fivenum']][[column_name]][5]
 					density_data = density(data[[column_name]], na.rm=TRUE, lwd = 3, col=rgb(111, 78, 55, maxColorValue = 255))
 					max_y = max(density_data$y)
-					hist(data[[column_name]], seq(from=min_column_value, to=max_column_value, by=(max_column_value-min_column_value)/15), prob=TRUE,
+					hist(data[[column_name]], seq(from=min_column_value, to=max_column_value, by=(max_column_value-min_column_value)/num_of_buckets), prob=TRUE,
 						col=c("blue", "red"), border="black",
 						main=paste("Histogram of ", column_name),
 						xlab=column_name,ylab="Frequency",
@@ -406,13 +445,13 @@ with(DATA2, {
 		}
 	}
 
-	useful_plots = function(data, all_stats) {
+	useful_plots = function(data, all_stats, num_of_buckets) {
 
 		# Βρίσκω τα ονόματα από τις κολόνες του data frame
 		column_names = names(data)
 		
-		do_specific_plot_for_every_column(data, column_names, 'boxplot', all_stats)
-		do_specific_plot_for_every_column(data, column_names, 'hist_density', all_stats)
+		do_specific_plot_for_every_column(data, column_names, 'boxplot', all_stats, num_of_buckets)
+		do_specific_plot_for_every_column(data, column_names, 'hist_density', all_stats, num_of_buckets)
 	}
 	
 	#TODO
@@ -446,6 +485,15 @@ with(DATA2, {
 				cat('\n')
 				cat('\n')
 				print(paste('Μέση Απόκλιση από τη διάμεσο: ', all_stats[['MAD_median']][[column_name]]))
+				cat('\n')
+				cat('\n')
+				print(paste('Κυρτότητα: ', all_stats[['kurtosis']][[column_name]]))
+				cat('\n')
+				cat('\n')
+				print(paste('Σκεδασιμότητα: ', all_stats[['skews']][[column_name]]))
+				cat('\n')
+				cat('\n')
+				print(paste('Συντελεστής Gini: ', all_stats[['ginis']][[column_name]]))
 	
 				cat('\n')
 				cat('\n')
@@ -467,14 +515,75 @@ with(DATA2, {
 	print_statistics_for_all_columns(all_stats, names(DATA2))
 
 	# Χρήσιμα Διαγράμματα για κάθε μεταβλητή
-	useful_plots(DATA2, all_stats)
+	# num_of_buckets TODO ΚΑΡΦΩΤΉ ΤΙΜΉ
+	num_of_buckets = 10
+	useful_plots(DATA2, all_stats, num_of_buckets)
 
 	#θέμα 4
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+
+	# Δημιουργία νέου παραθύρου για plots
+	dev.new()
+	
+	#θέμα 4α
+	boxplot(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], # draw boxplots by group
+		ylab= names(DATA2[['ARR0523']]), # rename y-axis with variable's name
+		xlab= "OPERATION", main = 'ARR0523'
+	)
+
+	cat('--------------\n')
+	cat('var.equal=TRUE\n')
+	cat('--------------\n')
+	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=TRUE))
+
+	cat('---------------\n')
+	cat('var.equal=FALSE\n')
+	cat('---------------\n')
+	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=FALSE))
+
+	#θέμα 4β
 	cat('--------------------------------------------------------------------------------\n')
 	cat('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Κατηγορία ξενοδοχείου\n')
 	cat('--------------------------------------------------------------------------------\n')
+
+	# Ορισμός των στοιχείων
+	elements = unique(DATA2[['STARS']])
+
+	# Δημιουργία όλων των συνδυασμών ανά 2
+	combinations = combn(elements, 2)
+
+	# Αποθηκεύω τους συνδυασμούς σε ένα matrix:
+	combinations_matrix = t(combinations)  # Μετατροπή σε γραμμές
+
+	conditions_combinations_matrix = matrix(ncol = 1, nrow = 0)
+	for (i in 1:nrow(combinations_matrix)) {
+		# Get the i-th combination and substruct it from elements in order to
+		# find the set difference of elements without thw row combination we examine
+		row = setdiff(elements, combinations_matrix[i, ])
+
+		num_of_rows = length(row)
+		condition = ""
+		for (j in 1:num_of_rows) {
+			condition = paste(condition, 'DATA2$STARS != ', row[j], ifelse(j == num_of_rows, "", " & "))
+			# for (condition in conditions) {
+			#  result = eval(parse(text = condition))
+			#  results = c(results, result)  # Store the result of the condition
+			# }
+		}
+
+		# Add the new row
+		conditions_combinations_matrix = rbind(conditions_combinations_matrix, condition)
+	}
+
+	for (i in 1:nrow(conditions_combinations_matrix)) {
+		data = subset(DATA2, eval(parse(text = conditions_combinations_matrix[i])))
+		data$STARS = factor(data$STARS)
+		str(data)
+	}
 	
-	# Δημιουργία νέου παραθύρου για plots
+	# Δημιουργία νέου παραθύρου για plots ANOVA
 	dev.new()
 
 	boxplot(DATA2[['ARR0523']] ~ DATA2[['STARS']], # draw boxplots by group
@@ -491,35 +600,10 @@ with(DATA2, {
 	cat('var.equal=FALSE\n')
 	cat('---------------\n')
 	print(oneway.test(DATA2[['ARR0523']] ~ DATA2[['STARS']], var.equal=FALSE))
-	
-	
-	
-	cat('---------------------------------------------------------------------------------------\n')
-	cat(paste('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου\n'))
-	cat('---------------------------------------------------------------------------------------\n')
-
-	# Δημιουργία νέου παραθύρου για plots
-	dev.new()
-	
-	boxplot(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], # draw boxplots by group
-		ylab= names(DATA2[['ARR0523']]), # rename y-axis with variable's name
-		xlab= "OPERATION", main = 'ARR0523'
-	)
-
-	cat('--------------\n')
-	cat('var.equal=TRUE\n')
-	cat('--------------\n')
-	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=TRUE))
-
-	cat('---------------\n')
-	cat('var.equal=FALSE\n')
-	cat('---------------\n')
-	print(t.test(DATA2[['ARR0523']] ~ DATA2[['OPERATION']], var.equal=FALSE))
-
 
 })
 
 # Επαναφορά όλων των Warnings
 options(warn = 0)
-
+sink()
 
