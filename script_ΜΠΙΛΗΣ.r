@@ -527,7 +527,21 @@ with(DATA2, {
 	# θέμα 2a
 	print(calculate_cis_binom(DATA2, 'REGION_TWO'))
 
-	
+	# Θέμα 3α
+	# Keep only columns with more than one unique level
+	DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1)]
+
+	# Δημιουργία του μοντέλου παλινδρόμησης (OLS)
+	model = lm(TURNOVER2023 ~ ., data = DATA2_filtered)
+
+	# Προβολή των αποτελεσμάτων του μοντέλου
+	summary(model)
+
+	# Έλεγχος των σημαντικών μεταβλητών (p-value < 0.05)
+	print(summary(model)$coefficients)
+	significant_vars <- summary(model)$coefficients[summary(model)$coefficients[, 4] < 0.05, ]
+	print("Σημαντικές μεταβλητές:")
+	print(significant_vars)
 
 	#θέμα 4
 	cat('---------------------------------------------------------------------------------------\n')
