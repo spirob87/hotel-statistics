@@ -167,6 +167,8 @@ DATA1$CHAIN = as.factor(DATA1$CHAIN)
 DATA1$HOTELEMPLOYEES01 = as.factor(DATA1$HOTELEMPLOYEES01)
 DATA1$BOOKINGOTA = as.factor(DATA1$BOOKINGOTA)
 
+print("Θέμα 1α")
+# Θέμα 1α
 # Περιγραφή των μεταβλητών κάθε αντικειμένου και των τύπων αυτών των μεταβλητών
 # Καθώς και υποτυπώδη δείγματα των δεδομένων (πώς ξεκινάνε κάθετα), ώστε να έχουμε
 # μια ιδέα για τις τιμές τους
@@ -195,18 +197,19 @@ saveRDS(DATA1, "DATA1.rds")
 # Δημιουργία deep copy του DATA1 σε DATA2
 DATA2 = readRDS("DATA1.rds")
 
+print("Θέμα 1β")
 # Θέμα 1β
 # Δημιουργούμε ένα καινούριο factor όπου αν βρούμε από τη μεταβλητή REGION τιμή για την ηπειρώτική
-# Ελλάδα, τότε επιστρέφουμε το λεκτικό "Mainland" αλλιώς εμφανίζει το λεκτικό "Island"
-DATA2$REGION_TWO = as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "Mainland", "Island"))
+# Ελλάδα, τότε επιστρέφουμε το λεκτικό "ΗΠΕΙΡΩΤΙΚΗ" αλλιώς εμφανίζει το λεκτικό "ΝΗΣΙΩΤΙΚΗ"
+DATA2$REGION_TWO = as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "ΗΠΕΙΡΩΤΙΚΗ", "ΝΗΣΙΩΤΙΚΗ"))
 str(DATA2)
 
 print_variable_unique_values_and_summary(DATA2$REGION_TWO, 'REGION_TWO')
 
 
 
-
-# θέμα 1c
+print("Θέμα 1γ")
+# θέμα 1γ
 # Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής TURNOVER2023
 # όπου το αστέρι είναι 1,2,3,4,5
 # Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
@@ -229,7 +232,8 @@ DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_t
 
 print_variable_unique_values_and_summary(DATA2$TURNOVER2023, 'TURNOVER2023')
 
-# θέμα 1d
+print("Θέμα 1δ")
+# θέμα 1δ
 # Αριθμός NA ανά στήλη: nas_per_column είναι ένας πίνακας που δείχνει πόσα NA υπάρχουν σε κάθε στήλη του DATA2
 nas_per_column = colSums(is.na(DATA2))
 
@@ -524,9 +528,18 @@ with(DATA2, {
 	num_of_buckets = 10
 	useful_plots(DATA2, all_stats, num_of_buckets)
 
-	# θέμα 2a
+	print("Θέμα 2α")
+	# θέμα 2α
 	print(calculate_cis_binom(DATA2, 'REGION_TWO'))
 
+	print("Θέμα 2γ")
+	# θέμα 2γ
+	dev.new()
+	par(mfrow = c(1, 2))
+	PlotQQ(which(DATA2$REGION_TWO == 'ΗΠΕΙΡΩΤΙΚΗ'), main = "Έλεγχος Κανονικότητας για Ηπειρωτικές Περιοχές")
+	PlotQQ(which(DATA2$REGION_TWO == 'ΝΗΣΙΩΤΙΚΗ'), main = "Έλεγχος Κανονικότητας για Νησιωτικές Περιοχές")
+
+	print("Θέμα 3α")
 	# Θέμα 3α
 	# Keep only columns with more than one unique level
 	DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1)]
@@ -543,18 +556,17 @@ with(DATA2, {
 	print("Σημαντικές μεταβλητές:")
 	print(significant_vars)
 
+	print("Θέμα 4")
 	#θέμα 4
+
+	print("Θέμα 4α")	
+	#θέμα 4α
 	cat('---------------------------------------------------------------------------------------\n')
 	cat(paste('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου\n'))
 	cat('---------------------------------------------------------------------------------------\n')
 
 	# Δημιουργία νέου παραθύρου για plots
 	dev.new()
-	# Divide plotting area into 1 rows and 2 columns
-	par(mfrow = c(1, 2))
-
-	
-	#θέμα 4α
 	boxplot(DATA2$ARR0523 ~ DATA2$OPERATION, # draw boxplots by group
 		ylab= names(DATA2$ARR0523), # rename y-axis with variable's name
 		xlab= "OPERATION", main = 'ARR0523'
@@ -565,15 +577,6 @@ with(DATA2, {
 	cat('--------------\n')
 	flipper_ANOVA = aov(DATA2$ARR0523 ~ DATA2$OPERATION, data = DATA2)
 	print(flipper_ANOVA)
-	cat('\n')
-	cat('\n')
-	cat('--------------\n')
-	cat('ARR0523 - OPERATION TukeyHSD\n')
-	cat('--------------\n')
-	print(TukeyHSD(flipper_ANOVA))
-	plot(TukeyHSD(flipper_ANOVA))
-	cat('\n')
-	cat('\n')
 	# Η διακύμανση λόγω του τύπου λειτουργίας είναι μικρή σε σχέση με την υπολειμματική διακύμανση, κάτι που ενισχύει την παραπάνω ανάλυση.
 
 	dev.new()
@@ -593,6 +596,15 @@ with(DATA2, {
 	# Τα υπολείμματα δεν ακολουθούν κανονική κατανομή, πράγμα που σημαίνει ότι τα αποτελέσματα της ANOVA ενδέχεται να είναι λιγότερο αξιόπιστα, καθώς η κανονικότητα είναι μια βασική προϋπόθεση για τη χρήση αυτής της ανάλυσης.
 
 	cat('--------------\n')
+	cat('ARR0523 - OPERATION Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων\n')
+	cat('--------------\n')
+	cat('\n')
+	cat('\n')
+	print(LeveneTest(DATA2$ARR0523 ~ DATA2$OPERATION))
+	cat('\n')
+	cat('\n')
+
+	cat('--------------\n')
 	cat('ARR0523 - OPERATION wilcox test\n')
 	cat('--------------\n')
 	cat('\n')
@@ -603,88 +615,67 @@ with(DATA2, {
 	# The Wilcoxon rank sum test suggests that the two groups (likely SEASONAL vs. YEARROUND) do not differ significantly in terms of their distribution, as indicated by the high p-value.
 
 	cat('--------------\n')
-	cat('ARR0523 - OPERATION Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων\n')
+	cat('ARR0523 - OPERATION t test\n')
 	cat('--------------\n')
 	cat('\n')
 	cat('\n')
-	print(LeveneTest(DATA2$ARR0523 ~ DATA2$OPERATION))
+	print(t.test(DATA2$ARR0523 ~ DATA2$OPERATION))
 	cat('\n')
 	cat('\n')
 
-	cat('---------------\n')
-	cat('ARR0523 - OPERATION ANOVA var.equal=FALSE\n')
-	cat('---------------\n')
-	print(oneway.test(DATA2$ARR0523 ~ DATA2$OPERATION, var.equal=FALSE))
-	cat('\n')
-	cat('\n')
-	# Και στις δύο περιπτώσεις, το p-value είναι μεγαλύτερο από το 0.05, οπότε δεν παρατηρείται στατιστικά σημαντική διαφορά στις μέσες τιμές.
-
-	# Δεν εντοπίζεται στατιστικά σημαντική διαφορά στη μέση τιμή διάθεσης δίκλινου δωματίου τον Μάιο μεταξύ ξενοδοχείων εποχικής και ετήσιας λειτουργίας, καθώς όλα τα p-values είναι μεγαλύτερα από το όριο σημαντικότητας (0.05). Οι μικρές διαφορές στις μέσες τιμές (86.23 έναντι 81.10) είναι πιθανό να οφείλονται σε τυχαία διακύμανση.
-
+	print("Θέμα 4β")
 	#θέμα 4β
 	cat('--------------------------------------------------------------------------------\n')
 	cat('Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Κατηγορία ξενοδοχείου\n')
 	cat('--------------------------------------------------------------------------------\n')
-
-	# Ορισμός των στοιχείων
-	elements = unique(DATA2$STARS)
-
-	# Δημιουργία όλων των συνδυασμών ανά 2
-	combinations = combn(elements, 2)
-
-	# Αποθηκεύω τους συνδυασμούς σε ένα matrix:
-	combinations_matrix = t(combinations)  # Μετατροπή σε γραμμές
-
-	conditions_combinations_matrix = matrix(ncol = 1, nrow = 0)
-	for (i in 1:nrow(combinations_matrix)) {
-		# Get the i-th combination and substruct it from elements in order to
-		# find the set difference of elements without thw row combination we examine
-		row = setdiff(elements, combinations_matrix[i, ])
-
-		num_of_rows = length(row)
-		condition = ""
-		for (j in 1:num_of_rows) {
-			condition = paste(condition, 'DATA2$STARS != ', row[j], ifelse(j == num_of_rows, "", " & "))
-		}
-
-		# Add the new row
-		conditions_combinations_matrix = rbind(conditions_combinations_matrix, condition)
-	}
-
-	for (i in 1:nrow(conditions_combinations_matrix)) {
-		data = subset(DATA2, eval(parse(text = conditions_combinations_matrix[i])))
-		data$STARS = factor(data$STARS)
-	}
 	
 	# Δημιουργία νέου παραθύρου για plots
 	dev.new()
-	# Divide plotting area into 1 rows and 2 columns
-	par(mfrow = c(1, 2))
 
 	boxplot(DATA2$ARR0523 ~ DATA2$STARS, # draw boxplots by group
 		ylab= names(DATA2$ARR0523), # rename y-axis with variable's name
 		xlab= "STARS", main = 'ARR0523'
 	)
 
-	cat('--------------\n')
-	cat('ARR0523 - STARS var.equal=TRUE\n')
-	cat('--------------\n')
-	print(oneway.test(DATA2$ARR0523 ~ DATA2$STARS, var.equal=TRUE))
 	cat('\n')
 	cat('\n')
-
-	cat('---------------\n')
-	cat('ARR0523 - STARS var.equal=FALSE\n')
-	cat('---------------\n')
-	print(oneway.test(DATA2$ARR0523 ~ DATA2$STARS, var.equal=FALSE))
-	cat('\n')
-	cat('\n')
-
 	cat('--------------\n')
 	cat('ARR0523 - STARS Πίνακας ANOVA\n')
 	cat('--------------\n')
 	flipper_ANOVA = aov(DATA2$ARR0523 ~ DATA2$STARS, data = DATA2)
 	print(flipper_ANOVA)
+	cat('\n')
+	cat('\n')
+
+	# Δημιουργία νέου παραθύρου για plots
+	dev.new()
+	# Divide plotting area into 1 rows and 2 columns
+	par(mfrow = c(1, 2))
+
+
+	cat('\n')
+	cat('\n')
+	hist(flipper_ANOVA$residuals, main="STARS")
+	qqplot(rnorm(length(flipper_ANOVA$residuals)), flipper_ANOVA$residuals, main="STARS")
+	cat('--------------\n')
+	cat('ARR0523 - STARS shappiro test - Έλεγχος Κανονικότητας\n')
+	cat('--------------\n')
+	cat('\n')
+	cat('\n')
+	print(shapiro.test(flipper_ANOVA$residuals))
+	cat('\n')
+	cat('\n')
+
+	cat('--------------\n')
+	cat('ARR0523 - STARS Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων\n')
+	cat('--------------\n')
+	cat('\n')
+	cat('\n')
+	print(LeveneTest(DATA2$ARR0523 ~ DATA2$STARS))
+	cat('\n')
+	cat('\n')
+
+	dev.new()
 	cat('\n')
 	cat('\n')
 	cat('--------------\n')

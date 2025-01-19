@@ -1,4 +1,5 @@
 [1] "Το αρχείο εισήχθηκε επιτυχώς"
+[1] "Θέμα 1α"
 'data.frame':	744 obs. of  23 variables:
  $ aa                : num  1 2 3 4 5 6 7 8 9 10 ...
  $ STARS             : Factor w/ 5 levels "1","2","3","4",..: 4 5 4 5 4 4 3 4 2 1 ...
@@ -794,6 +795,7 @@ Levels: 1 2
 
 
 
+[1] "Θέμα 1β"
 'data.frame':	744 obs. of  24 variables:
  $ aa                : num  1 2 3 4 5 6 7 8 9 10 ...
  $ STARS             : Factor w/ 5 levels "1","2","3","4",..: 4 5 4 5 4 4 3 4 2 1 ...
@@ -818,23 +820,24 @@ Levels: 1 2
  $ EMPLOYEES0823     : num  50 110 16 23 1 NA 5 NA 7 1 ...
  $ DIRECTEMPLCOST23  : num  8e+05 1e+06 NA NA 5e+00 ...
  $ INDIRECTEMPLCOST23: num  200000 250000 NA NA 1 ...
- $ REGION_TWO        : Factor w/ 2 levels "Island","Mainland": 2 1 1 2 1 2 1 1 2 1 ...
+ $ REGION_TWO        : Factor w/ 2 levels "ΗΠΕΙΡΩΤΙΚΗ","ΝΗΣΙΩΤΙΚΗ": 1 2 2 1 2 1 2 2 1 2 ...
 ---------------------------------------
      UNIQUE VALUES  REGION_TWO 
 ---------------------------------------
-[1] Mainland Island  
-Levels: Island Mainland
+[1] ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ 
+Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 
 
 
 ---------------------------------------
      SUMMARY  REGION_TWO 
 ---------------------------------------
-  Island Mainland 
-     357      387 
+ΗΠΕΙΡΩΤΙΚΗ  ΝΗΣΙΩΤΙΚΗ 
+       387        357 
 
 
 
+[1] "Θέμα 1γ"
 ---------------------------------------
      UNIQUE VALUES  TURNOVER2023 
 ---------------------------------------
@@ -910,6 +913,7 @@ Levels: Island Mainland
 
 
 
+[1] "Θέμα 1δ"
             MONTHS            ARR0523            ARR0823            ARR1023 
                  8                  9                 10                 11 
             OR0523             OR0823             OR1023       FOREIGNSPCNT 
@@ -1113,8 +1117,8 @@ Levels: Island Mainland
 ---------------------------------------
     SUMMARY  REGION_TWO 
 ---------------------------------------
-  Island Mainland 
-     357      387 
+ΗΠΕΙΡΩΤΙΚΗ  ΝΗΣΙΩΤΙΚΗ 
+       387        357 
 
 
 
@@ -1624,8 +1628,8 @@ Levels: 1 2
 ---------------------------------------
     UNIQUE VALUES  REGION_TWO 
 ---------------------------------------
-[1] Mainland Island  
-Levels: Island Mainland
+[1] ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ 
+Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 
 
 
@@ -2377,7 +2381,8 @@ Levels: Island Mainland
 
 
 
-$Mainland
+[1] "Θέμα 2α"
+$ΗΠΕΙΡΩΤΙΚΗ
                     est    lwr.ci    upr.ci
 wald          0.5201613 0.4842626 0.5560600
 wilson        0.5201613 0.4842512 0.5558642
@@ -2385,7 +2390,7 @@ agresti-coull 0.5201613 0.4842511 0.5558644
 jeffreys      0.5201613 0.4842426 0.5559234
 pratt         0.5201613 0.4848764 0.5565913
 
-$Island
+$ΝΗΣΙΩΤΙΚΗ
                     est    lwr.ci    upr.ci
 wald          0.4798387 0.4439400 0.5157374
 wilson        0.4798387 0.4441358 0.5157488
@@ -2393,6 +2398,8 @@ agresti-coull 0.4798387 0.4441356 0.5157489
 jeffreys      0.4798387 0.4440766 0.5157574
 pratt         0.4798387 0.4445991 0.5164291
 
+[1] "Θέμα 2γ"
+[1] "Θέμα 3α"
                                  Estimate   Std. Error       t value
 (Intercept)                 -1.983444e+06 1.434587e+06 -1.3825889596
 aa                          -9.123538e+02 6.683323e+02 -1.3651200299
@@ -2470,6 +2477,8 @@ INDIRECTEMPLCOST23          0.9568341025
 [1] "Σημαντικές μεταβλητές:"
     Estimate   Std. Error      t value     Pr(>|t|) 
 6.270483e+04 1.732062e+04 3.620242e+00 3.153128e-04 
+[1] "Θέμα 4"
+[1] "Θέμα 4α"
 ---------------------------------------------------------------------------------------
 Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου
 ---------------------------------------------------------------------------------------
@@ -2486,22 +2495,6 @@ Deg. of Freedom               1       742
 
 Residual standard error: 63.92589
 Estimated effects may be unbalanced
-
-
---------------
-ARR0523 - OPERATION TukeyHSD
---------------
-  Tukey multiple comparisons of means
-    95% family-wise confidence level
-
-Fit: aov(formula = DATA2$ARR0523 ~ DATA2$OPERATION, data = DATA2)
-
-$`DATA2$OPERATION`
-                        diff       lwr      upr     p adj
-YEARROUND-SEASONAL -5.123548 -14.86417 4.617077 0.3021176
-
-
-
 --------------
 ARR0523 - OPERATION shappiro test - Έλεγχος Κανονικότητας
 --------------
@@ -2513,6 +2506,19 @@ ARR0523 - OPERATION shappiro test - Έλεγχος Κανονικότητας
 data:  flipper_ANOVA$residuals
 W = 0.72877, p-value < 2.2e-16
 
+
+
+--------------
+ARR0523 - OPERATION Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων
+--------------
+
+
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value  Pr(>F)  
+group   1  5.2647 0.02204 *
+      742                  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
 
 --------------
@@ -2530,52 +2536,28 @@ alternative hypothesis: true location shift is not equal to 0
 
 
 --------------
-ARR0523 - OPERATION Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων
+ARR0523 - OPERATION t test
 --------------
 
 
-Levene's Test for Homogeneity of Variance (center = median)
-       Df F value  Pr(>F)  
-group   1  5.2647 0.02204 *
-      742                  
----
-Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
 
+	Welch Two Sample t-test
 
----------------
-ARR0523 - OPERATION ANOVA var.equal=FALSE
----------------
-
-	One-way analysis of means (not assuming equal variances)
-
-data:  DATA2$ARR0523 and DATA2$OPERATION
-F = 1.2461, num df = 1.00, denom df = 615.75, p-value = 0.2647
+data:  DATA2$ARR0523 by DATA2$OPERATION
+t = 1.1163, df = 615.75, p-value = 0.2647
+alternative hypothesis: true difference in means between group SEASONAL and group YEARROUND is not equal to 0
+95 percent confidence interval:
+ -3.889849 14.136946
+sample estimates:
+ mean in group SEASONAL mean in group YEARROUND 
+               86.22735                81.10380 
 
 
 
+[1] "Θέμα 4β"
 --------------------------------------------------------------------------------
 Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Κατηγορία ξενοδοχείου
 --------------------------------------------------------------------------------
---------------
-ARR0523 - STARS var.equal=TRUE
---------------
-
-	One-way analysis of means
-
-data:  DATA2$ARR0523 and DATA2$STARS
-F = 105.12, num df = 4, denom df = 739, p-value < 2.2e-16
-
-
-
----------------
-ARR0523 - STARS var.equal=FALSE
----------------
-
-	One-way analysis of means (not assuming equal variances)
-
-data:  DATA2$ARR0523 and DATA2$STARS
-F = 67.218, num df = 4.00, denom df = 226.55, p-value < 2.2e-16
-
 
 
 --------------
@@ -2591,6 +2573,36 @@ Deg. of Freedom           4       739
 
 Residual standard error: 51.17476
 Estimated effects may be unbalanced
+
+
+
+
+--------------
+ARR0523 - STARS shappiro test - Έλεγχος Κανονικότητας
+--------------
+
+
+
+	Shapiro-Wilk normality test
+
+data:  flipper_ANOVA$residuals
+W = 0.71544, p-value < 2.2e-16
+
+
+
+--------------
+ARR0523 - STARS Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων
+--------------
+
+
+Levene's Test for Homogeneity of Variance (center = median)
+       Df F value    Pr(>F)    
+group   4  20.366 6.239e-16 ***
+      739                      
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+
 
 
 --------------
