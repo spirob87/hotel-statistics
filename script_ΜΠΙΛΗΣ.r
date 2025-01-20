@@ -58,11 +58,23 @@ if (!requireNamespace("tcltk", quietly = TRUE)) {
   install.packages("tcltk", repos = "https://cran.rstudio.com/")
 }
 
+if (!requireNamespace("car", quietly = TRUE)) {
+  install.packages("car", repos = "https://cran.rstudio.com/")
+}
+
+if (!requireNamespace("lmtest", quietly = TRUE)) {
+  install.packages("lmtest", repos = "https://cran.rstudio.com/")
+}
+
 # Εισαγωγή Βιβλιοθηκών xlsx και DescTools
 library(xlsx)
 library(DescTools)
 # Χρησιμοποιώντας την βιβλιοθήκη tcltk για παράθυρο επιλογής αρχείου με τίτλο
 library(tcltk)
+# Για έλεγχο πολυσυγγραμικότητας στο μοντέλο παλινδρόμησης
+library(car)
+# Ανεξαρτησία των Υπολοίπων (Residuals)
+library(lmtest)
 
 # Επανάληψη εφαρμογής της loop μέχρι να έχει διαλέξει ο χρήστης το 
 # Παρόν αρχείο R.
@@ -368,30 +380,9 @@ with(DATA2, {
 				# Υπολογισμός της πληθυσμιακής μεταβλητότητας
 				pop_CV[[column]] = CoefVar(data[[column]], weights = NULL, unbiased = FALSE, na.rm = TRUE)
 
-				# Υπολογισμός αποκλίσεων από το μέσο όρο
-				MAD_mean[[column]] = MeanAD(data[[column]], weights = NULL, center = Mean, na.rm = TRUE)
-
-				# Υπολογισμός αποκλίσεων από τη διάμεσο
-				MAD_median[[column]] = MAD(data[[column]], weights = NULL, center = Median, na.rm = TRUE, low = FALSE, high = FALSE)
-
-				# Υπολογισμός σκεδασιμότητας
-				# method = 1: g_1 = m_3 / m_2^(3/2)
-				# m_3 = κεντρική ροπή 3ης τάξης = Ε[(Χ-μ)^3]
-				# method = 3: b_1 = m_3 / s^3 = g_1 ((n-1)/n)^(3/2)
-				skews[[column]] = Skew(data[[column]], weights = NULL, na.rm = TRUE, method = 3)
-
-				# Υπολογισμός κυρτότητας
-				# method = 1: g_2 = (m_4 / m_2^2) - 3
-				# m_2 = κεντρική ροπή 2ης τάξης = Ε[(Χ-μ)^2]
-				# method = 3: b_2 = m_4 / s^4 - 3 = (g_2 + 3) (1 - 1/n)^2 - 3
-				kurtosis[[column]] = Kurt(data[[column]], weights = NULL, na.rm = TRUE, method = 3)
-
-				# Υπολογισμός συντελεστή Gini
-				ginis[[column]] = Gini(data[[column]], na.rm = TRUE)
-
 			}
 		}
-		return(list(means = means, fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis))
+		return(list(means = means, fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV))
 	}
 
 	# Για κάθε κολόνα εκτυπώνω το συγκεκριμένο τύπο από plots που περιγράφεται από τη μεταβλητή plot_type
@@ -491,22 +482,7 @@ with(DATA2, {
 				cat('\n')
 				cat('\n')
 				print(paste('Πληθυσμιακή Μεταβλητότητα: ', all_stats[['pop_CV']][[column_name]]))
-				cat('\n')
-				cat('\n')
-				print(paste('Μέση Απόκλιση από τη μέση τιμή: ', all_stats[['MAD_mean']][[column_name]]))
-				cat('\n')
-				cat('\n')
-				print(paste('Μέση Απόκλιση από τη διάμεσο: ', all_stats[['MAD_median']][[column_name]]))
-				cat('\n')
-				cat('\n')
-				print(paste('Κυρτότητα: ', all_stats[['kurtosis']][[column_name]]))
-				cat('\n')
-				cat('\n')
-				print(paste('Σκεδασιμότητα: ', all_stats[['skews']][[column_name]]))
-				cat('\n')
-				cat('\n')
-				print(paste('Συντελεστής Gini: ', all_stats[['ginis']][[column_name]]))
-	
+				
 				cat('\n')
 				cat('\n')
 				cat('\n')
@@ -541,20 +517,124 @@ with(DATA2, {
 
 	print("Θέμα 3α")
 	# Θέμα 3α
-	# Keep only columns with more than one unique level
+	# Κρατάω μόνο τις κολόνες που έχουν πάνω από 1 μοναδικές τιμές
 	DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1)]
 
-	# Δημιουργία του μοντέλου παλινδρόμησης (OLS)
-	model = lm(TURNOVER2023 ~ ., data = DATA2_filtered)
+	# Αρχικό πλήρες μοντέλο (χρήση όλων των μεταβλητών)
+	full_model = lm(TURNOVER2023 ~ ., data = DATA2_filtered)
 
-	# Προβολή των αποτελεσμάτων του μοντέλου
-	summary(model)
+	# Αρχικό ελάχιστο μοντέλο (χρήση μόνο του σταθερού όρου β0)
+	null_model = lm(TURNOVER2023 ~ 1, data = DATA2_filtered)
+
+	# Forward Stepwise Selection
+	forward_model = step(null_model, 
+                      	scope = list(lower = null_model, upper = full_model), 
+                      	direction = "forward", 
+                      	trace = FALSE) # Ενεργοποίηση εκτύπωσης βημάτων
+
+	# Backward Stepwise Selection
+	backward_model = step(full_model, 
+                       direction = "backward", 
+                       trace = FALSE) # Ενεργοποίηση εκτύπωσης βημάτων
 
 	# Έλεγχος των σημαντικών μεταβλητών (p-value < 0.05)
-	print(summary(model)$coefficients)
-	significant_vars <- summary(model)$coefficients[summary(model)$coefficients[, 4] < 0.05, ]
-	print("Σημαντικές μεταβλητές:")
-	print(significant_vars)
+	# Αποθήκευση των τιμών p
+	p_values = summary(backward_model)$coefficients[, 4] # 4η στήλη: p-values
+
+	# Επιλογή μεταβλητών με p-value <= 0.05
+	significant_vars = names(p_values[p_values <= 0.05])
+
+	# Ανακατασκευή του μοντέλου με τις σημαντικές μεταβλητές
+	formula = as.formula(paste("TURNOVER2023 ~", paste(significant_vars, collapse = " + ")))
+	reduced_model = lm(formula, data = DATA2_filtered)
+
+	print("Θέμα 3β")
+	# Θέμα 3β
+
+	# Τελική αξιολόγηση του forward model
+	dev.new()
+	par(mfrow = c(2, 2)) # Διαγνωστικά διαγράμματα
+	plot(forward_model, main="forward_model")
+
+	# Τελική αξιολόγηση του backward model
+	dev.new()
+	par(mfrow = c(2, 2)) # Διαγνωστικά διαγράμματα
+	plot(backward_model, main="backward_model")
+
+	# Τελική αξιολόγηση του reduced_model
+	dev.new()
+	par(mfrow = c(2, 2)) # Διαγνωστικά διαγράμματα
+	plot(reduced_model, main="reduced_model")
+
+	# Προβολή των αποτελεσμάτων του forward μοντέλου
+	cat('\n')
+	cat('\n')
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Μοντέλο Παλινδρόμησης forward βήμα\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+	print(summary(forward_model))
+	cat('\n')
+	cat('\n')
+
+	# Προβολή των αποτελεσμάτων του backward μοντέλου
+	cat('\n')
+	cat('\n')
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Μοντέλο Παλινδρόμησης backward βήμα\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+	print(summary(backward_model))
+	cat('\n')
+	cat('\n')
+
+	# Σύνοψη του τελικού μοντέλου
+	cat('\n')
+	cat('\n')
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Μοντέλο Παλινδρόμησης reduced_model\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+	print(summary(reduced_model))
+	cat('\n')
+	cat('\n')
+
+	# Έλεγχος Durbin-Watson : Ανεξαρτησία των Υπολοίπων
+	print(dwtest(reduced_model))
+
+	# Απουσία Πολυσυγγραμμικότητας : Οι ανεξάρτητες μεταβλητές δεν πρέπει να συσχετίζονται υπερβολικά μεταξύ τους.
+	cat('\n')
+	cat('\n')
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Μοντέλο Παλινδρόμησης Απουσία Πολυσυγγραμμικότητας\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+	print(vif(reduced_model))
+	cat('\n')
+	cat('\n')
+
+	# Εφαρμογή βελτιώσεων
+	# Εφαρμογή του sqrt σε όλες τις σημαντικές μεταβλητές
+	sqrt_significant_vars <- paste("sqrt(", significant_vars, ")", collapse = " + ")
+
+	# Δημιουργία της φόρμουλας με το log
+	formula_log = as.formula(paste("sqrt(TURNOVER2023) ~", sqrt_significant_vars))
+
+	print(formula_log)
+
+	# Ανακατασκευή του μοντέλου με το log στις σημαντικές μεταβλητές
+	reduced_model_log = lm(formula_log, data = DATA2_filtered)
+
+	# Αξιολόγηση του reduced_model_log
+	dev.new()
+	par(mfrow = c(2, 2)) # Διαγνωστικά διαγράμματα
+	plot(reduced_model_log, main="reduced_model_log")
+
+	# Προβολή των αποτελεσμάτων του reduced_model_log μοντέλου
+	cat('\n')
+	cat('\n')
+	cat('---------------------------------------------------------------------------------------\n')
+	cat(paste('Μοντέλο Παλινδρόμησης reduced_model_log\n'))
+	cat('---------------------------------------------------------------------------------------\n')
+	print(summary(reduced_model_log))
+	cat('\n')
+	cat('\n')
 
 	print("Θέμα 4")
 	#θέμα 4
@@ -651,7 +731,6 @@ with(DATA2, {
 	dev.new()
 	# Divide plotting area into 1 rows and 2 columns
 	par(mfrow = c(1, 2))
-
 
 	cat('\n')
 	cat('\n')
