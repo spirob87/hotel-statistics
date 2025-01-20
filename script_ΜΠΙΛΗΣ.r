@@ -609,17 +609,33 @@ with(DATA2, {
 	cat('\n')
 	cat('\n')
 
+	DATA2_filtered_new = DATA2_filtered
+	print(significant_vars)
+	for (column_name in significant_vars) {
+		if (any(DATA2_filtered_new[[column_name]] == 1)) {
+			stop("Error message here because we cannot replace a value that already exists", column_name)
+		}
+		DATA2_filtered_new[[column_name]][DATA2_filtered_new[[column_name]] <= 0] = 1
+	}
+
+	if (any(DATA2_filtered_new$TURNOVER2023 == 1)) {
+		stop("Error message TURNOVER2023 here because we cannot replace a value that already exists")
+	}
+	DATA2_filtered_new$TURNOVER2023[DATA2_filtered_new$TURNOVER2023 <= 0] = 1
+
+	
+
 	# Εφαρμογή βελτιώσεων
 	# Εφαρμογή του sqrt σε όλες τις σημαντικές μεταβλητές
-	sqrt_significant_vars <- paste("sqrt(", significant_vars, ")", collapse = " + ")
+	log_significant_vars <- paste("log(DATA2_filtered_new$", significant_vars, ")", collapse = " + ")
 
 	# Δημιουργία της φόρμουλας με το log
-	formula_log = as.formula(paste("sqrt(TURNOVER2023) ~", sqrt_significant_vars))
+	formula_log = as.formula(paste("log(DATA2_filtered_new$TURNOVER2023) ~", log_significant_vars))
 
 	print(formula_log)
 
 	# Ανακατασκευή του μοντέλου με το log στις σημαντικές μεταβλητές
-	reduced_model_log = lm(formula_log, data = DATA2_filtered)
+	reduced_model_log = lm(formula_log, data = DATA2_filtered_new)
 
 	# Αξιολόγηση του reduced_model_log
 	dev.new()
