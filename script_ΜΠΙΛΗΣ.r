@@ -3,47 +3,44 @@
 # Καθάρισμα της μνήμης του workspace
 rm(list = ls())
 
-# TODO Βάλε βιβλιογραφία
+# Απενεργοποίηση όλων των warnings (κυρίως επειδή βγαίνουν από τα import με την εντολή library)
+options(warn = -1)
 
 # Παίρνω από τις μεταβλητές περιβάλλοντος την JAVA_HOME για να ελέγξω
 # αν υπάρχει ήδη. Αν όντως υπάρχει ήδη τότε δε την εισάγω. Αν δεν υπάρχει
 # πρέπει να την εισάγω
 JAVA_PATH_DEF = Sys.getenv("JAVA_HOME")
+print(JAVA_PATH_DEF)
 
-if (JAVA_PATH_DEF == "") {
-	# TODO
-	JAVA_PATH_DEF = "C:\\Program Files\\Java\\jre1.8.0_431"
+setwd(path.expand("~"))
 
-	# Αρχικοποιώ τη μεταβλητή περιβάλλοντος JAVA_HOME
-	Sys.setenv(JAVA_HOME = JAVA_PATH_DEF)  # Replace with your Java installation path
-
-	# Βάζω το bin path της JAVA_HOME στη μεταβλητή περιβάλλοντος PATH. Οι μεταβλητές περιβάλλοντος στο PATH είναι διαχωρισμένες με το ;
-	Sys.setenv(PATH = paste(Sys.getenv("PATH"), paste(JAVA_PATH_DEF, "\\bin", sep = ""), sep = ";"))
-
+if (!file.exists(paste(getwd(),"\\openjdk.zip", sep = ""))) {
+	options(timeout = 600)
+	print(paste(getwd(),"\\openjdk.zip", sep = ""))
+	download.file("https://builds.openlogic.com/downloadJDK/openlogic-openjdk/22.0.2+9/openlogic-openjdk-22.0.2+9-windows-x64.zip", destfile = paste(getwd(),"\\openjdk.zip", sep = ""))
 }
+
+if (!file.exists(paste(getwd(),"\\Java_01247424m013", sep = ""))) {
+	dir.create(paste(getwd(),"\\Java_01247424m013", sep = ""), recursive = TRUE)
+	unzip(paste(getwd(),"\\openjdk.zip", sep = ""), exdir = paste(getwd(),"\\Java_01247424m013", sep = ""))
+}
+
+JAVA_PATH_DEF = paste(getwd(),"\\Java_01247424m013\\openlogic-openjdk-22.0.2+9-windows-x64", sep = "")
+
+# Αρχικοποιώ τη μεταβλητή περιβάλλοντος JAVA_HOME
+Sys.setenv(JAVA_HOME = JAVA_PATH_DEF)  # Replace with your Java installation path
 
 # Διάβασμα σε μεταβλητή της μεταβλητής περιβάλλοντος PATH
 path_pc = Sys.getenv("PATH")
+print(path_pc)
 
 # Ελέγχω αν η μεταβλητή περιβάλλοντος JAVA_HOME είναι ορισμένη μέσα στο PATH. ΑΝ οχι τότε την προσθέτω όπως κάναμε παραπάνω
 # Βάζω το bin path της JAVA_HOME στη μεταβλητή περιβάλλοντος PATH. Οι μεταβλητές περιβάλλοντος στο PATH είναι διαχωρισμένες με το ;
 if (grepl(JAVA_PATH_DEF, path_pc)) {
 	# Append Java bin directory to PATH
+	# Βάζω το bin path της JAVA_HOME στη μεταβλητή περιβάλλοντος PATH. Οι μεταβλητές περιβάλλοντος στο PATH είναι διαχωρισμένες με το ;
 	Sys.setenv(PATH = paste(Sys.getenv("PATH"), paste(JAVA_PATH_DEF, "\\bin", sep = ""), sep = ";"))
 }
-
-
-# Απενεργοποίηση όλων των warnings (κυρίως επειδή βγαίνουν από τα import με την εντολή library)
-options(warn = -1)
-
-# Διαγραφή των παλιών rds files
-if (file.exists("DATA1.rds")) {
-	removed = file.remove("DATA1.rds")
-}
-
-if (file.exists("DATA2.rds")) {
-	removed = file.remove("DATA2.rds")
-} 
 
 # Εγκατάσταση των πακέτων. Η εγκατάσταση γίνεται μόνο αν δεν υπάρχουν
 if (!requireNamespace("xlsx", quietly = TRUE)) {
@@ -103,7 +100,7 @@ read_input = function() {
 	return(xlsx_path)
 }
 
-# TODO
+# print all the unique values of each variable of a given dataframe
 print_all_unique_values_per_column = function(dataframe) {
 	columns = colnames(dataframe)
 	for (column in columns) {
@@ -117,7 +114,7 @@ print_all_unique_values_per_column = function(dataframe) {
 	}
 }
 
-#TODO
+# print all the summaries of each variable of a given dataframe
 print_all_summaries_per_column = function(dataframe) {
 	columns = colnames(dataframe)
 	for (column in columns) {
@@ -131,7 +128,7 @@ print_all_summaries_per_column = function(dataframe) {
 	}
 }
 
-# TODO
+# print all the unique values and the summary of a variable of a given variable name
 print_variable_unique_values_and_summary = function(variable, variable_name) {
 	# Επιστρέφουμε τις τιμές και τη σύνοψη της μεταβλητής
 	cat('---------------------------------------\n')
@@ -163,13 +160,20 @@ print_variable_unique_values_and_summary = function(variable, variable_name) {
 #
 xlsx_path = read_input()
 
-# Η έξοδοες του προγράμματος πηγαίνει τόσο στο παρακάτω αρχείο όσο και στην κονσόλα (split = TRUE)
-sink("output.txt", split = TRUE)
+# Διαγραφή των παλιών rds files
+if (file.exists("DATA1.rds")) {
+	removed = file.remove("DATA1.rds")
+}
+
+if (file.exists("DATA2.rds")) {
+	removed = file.remove("DATA2.rds")
+} 
 
 # Διάβασμα του xlsx σε Data Frame
 DATA1 = read.xlsx(xlsx_path, sheetIndex=1, colClasses = c("numeric", "character", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"))
 
-print("Το αρχείο εισήχθηκε επιτυχώς")
+# Η έξοδοες του προγράμματος πηγαίνει τόσο στο παρακάτω αρχείο όσο και στην κονσόλα (split = TRUE)
+sink("output.txt", split = TRUE)
 
 # Μετατροπή των κατηγορικών μεταβλητών σε factors
 DATA1$STARS = as.factor(DATA1$STARS)
@@ -178,6 +182,8 @@ DATA1$OPERATION = as.factor(DATA1$OPERATION)
 DATA1$CHAIN = as.factor(DATA1$CHAIN)
 DATA1$HOTELEMPLOYEES01 = as.factor(DATA1$HOTELEMPLOYEES01)
 DATA1$BOOKINGOTA = as.factor(DATA1$BOOKINGOTA)
+
+print("Το αρχείο εισήχθηκε επιτυχώς")
 
 print("Θέμα 1α")
 # Θέμα 1α
@@ -209,138 +215,6 @@ saveRDS(DATA1, "DATA1.rds")
 # Δημιουργία deep copy του DATA1 σε DATA2
 DATA2 = readRDS("DATA1.rds")
 
-print("Θέμα 1β")
-# Θέμα 1β
-# Δημιουργούμε ένα καινούριο factor όπου αν βρούμε από τη μεταβλητή REGION τιμή για την ηπειρώτική
-# Ελλάδα, τότε επιστρέφουμε το λεκτικό "ΗΠΕΙΡΩΤΙΚΗ" αλλιώς εμφανίζει το λεκτικό "ΝΗΣΙΩΤΙΚΗ"
-DATA2$REGION_TWO = as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "ΗΠΕΙΡΩΤΙΚΗ", "ΝΗΣΙΩΤΙΚΗ"))
-str(DATA2)
-
-print_variable_unique_values_and_summary(DATA2$REGION_TWO, 'REGION_TWO')
-
-
-
-print("Θέμα 1γ")
-# θέμα 1γ
-# Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής TURNOVER2023
-# όπου το αστέρι είναι 1,2,3,4,5
-# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
-# TURNOVER2023 όπου έχει την αντίστοιχη τιμή αστεριού
-median_turnover_stars1 = median(DATA2$TURNOVER2023[DATA2$STARS == 1], na.rm = TRUE)
-median_turnover_stars2 = median(DATA2$TURNOVER2023[DATA2$STARS == 2], na.rm = TRUE)
-median_turnover_stars3 = median(DATA2$TURNOVER2023[DATA2$STARS == 3], na.rm = TRUE)
-median_turnover_stars4 = median(DATA2$TURNOVER2023[DATA2$STARS == 4], na.rm = TRUE)
-median_turnover_stars5 = median(DATA2$TURNOVER2023[DATA2$STARS == 5], na.rm = TRUE)
-
-# Αν ο ετήσιος τζίρος είναι μικρότερος από 1000 και δεν είναι ΝΑ τότε πολλαπλασιάζω κάθε τιμή της αντίστοιχης στήλης TURNOVER2023 με το 1000
-DATA2$TURNOVER2023 = ifelse(DATA2$TURNOVER2023 < 1000 & !is.na(DATA2$TURNOVER2023), DATA2$TURNOVER2023 * 1000, DATA2$TURNOVER2023)
-# Για κάθε σύνολο ΝΑ τιμών του TURNOVER2023 όπου η κατηγορία του ξενοδοχείου είναι ενός αστέρα Θέτω τον αντίστοιχο median που υπολόγισα παραπάνω
-# To ίδιο εφαρμόζω και για τα άλλα ΝΑ σύνολα τιμών του TURNOVER2023 με βάσει τις άλλες 4 τιμές κατηγορίας ξενοδοχείου
-DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==1, median_turnover_stars1, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==2, median_turnover_stars2, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==3, median_turnover_stars3, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==4, median_turnover_stars4, DATA2$TURNOVER2023)
-DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_turnover_stars5, DATA2$TURNOVER2023)
-
-print_variable_unique_values_and_summary(DATA2$TURNOVER2023, 'TURNOVER2023')
-
-print("Θέμα 1δ")
-# θέμα 1δ
-# Αριθμός NA ανά στήλη: nas_per_column είναι ένας πίνακας που δείχνει πόσα NA υπάρχουν σε κάθε στήλη του DATA2
-nas_per_column = colSums(is.na(DATA2))
-
-# Παίρνουμε μόνο εκκείνες της μεταβλητές που έχουν minimum 10 NAs
-columns=which(nas_per_column >= 10)
-print(columns)
-
-counter = 1
-for(num in columns) {
-	column_name = names(columns)[counter]
-	# Εφαρμόζεται μόνο για τις ποσοτικές μεταβλητές
-	if (class(DATA2[[column_name]]) == "numeric") {
-		# Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής column_name της current επανάληψης (iteration of the for loop)
-		# όπου το αστέρι είναι 1,2,3,4,5
-		# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
-		# column_name όπου έχει την αντίστοιχη τιμή αστεριού
-		median_column_stars1 = median(DATA2[[column_name]][DATA2$STARS == 1], na.rm = TRUE)
-		median_column_stars2 = median(DATA2[[column_name]][DATA2$STARS == 2], na.rm = TRUE)
-		median_column_stars3 = median(DATA2[[column_name]][DATA2$STARS == 3], na.rm = TRUE)
-		median_column_stars4 = median(DATA2[[column_name]][DATA2$STARS == 4], na.rm = TRUE)
-		median_column_stars5 = median(DATA2[[column_name]][DATA2$STARS == 5], na.rm = TRUE)
-	
-		# DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==1, median_column_stars1, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==2, median_column_stars2, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==3, median_column_stars3, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==4, median_column_stars4, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==5, median_column_stars5, DATA2[[column_name]])
-	}
-	counter = counter + 1
-}
-
-print_all_summaries_per_column(DATA2)
-
-# Εκτυπώνει για κάθε μεταβλητή του DATA2 τις μοναδικές τιμές που αυτή μπορεί να πάρει
-# Κατ' ουσίαν τυπώνει το πεδί ορισμού κάθε μεταβλητής του DATA2
-print_all_unique_values_per_column(DATA2)
-
-# Save datafrane in an RDS file for backup
-saveRDS(DATA2, "DATA2.rds")
-
-# Καθάρισμα της μνήμης του workspace
-rm(list = ls())
-
-# Διάβασμα αρχείου δεδομένων RDS όπου είναι αποθηκευμένο το DATA2
-DATA2 = readRDS("DATA2.rds")
-
-# Αρχικοποίηση μεταβλητών για with που ακολουθεί
-all_stats = NULL
-
-# attach(DATA2)
-with(DATA2, {
-
-	#
-	# Υπολογισμός των διαστημάτων εμπιστοσύνης ανά δοθείσα μέθοδο βάσει των Δυωνιμικών Αναλογιών των τιμών της μεταβλητής
-	#
-	# Παράμετροι:
-	#
-	# default τιμή για το συντελεστή εμπιστοσύνης 0.95
-	# default τιμή μια λίστα με όλες τις τιμές των μεθόδων που ζητείται από το ερώτημα 2α
-	# data είναι το data frame
-	# column_name είναι το όνομα της μεταβλητής για την οποία θέλουμε να υπολογίσουμε τα διαστήματα εμπιστοσύνης των Δυωνιμικών αναλογιών των τιμών της μεταβλητής
-	#
-	# Επιστρέφει μια λίστα που αποτελείται από λίστα με κάθε αντικείμενο να είναι ένα vector από 3 συνιστώσες:
-	# Συντελεστή Εμπιστοσύνης, το Κάτω Όριο του Διαστήματος Εμπιστοσύνης και το Άνω Όριο του Διαστήματος Εμπιστοσύνης
-	#
-	calculate_cis_binom = function(data, column_name, conf_level = 0.95, method_to_use = c("wald", "wilson", "agresti-coull", "jeffreys", "pratt")) {
-	
-		# Εντοπισμός των μοναδικών τιμών της δωθείσης μεταβλητής column_name
-		unique_column_values = unique(data[[column_name]])
-	
-		# Αρχικοποίηση Λίστας Διαστημάτων Εμπιστοσύνης
-		cis = list()
-	
-		# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
-		total_count = nrow(data)
-	
-		# Για κάθε μοναδική τιμή της δοθείσης μεταβλητής column_name
-		for (val in unique_column_values) {
-	
-			# α. Υπολογισμός του πλήθους των παρατηρήσεων της μεταβλητής με τιμή val
-			val_count = sum(data[[column_name]] == val)
-	
-			# β. Υπολογισμών και Αποθήκευση των διαστημάτων εμπιστοσύνης για όλες τις 5 δοθείσες μεθόδους του θέματος 2α
-			cis[[val]] = BinomCI(x = val_count, n = total_count, conf_level, method = method_to_use)
-		}
-		
-		return(cis)
-	}
-
 	calculate_all_basic_stats = function(data) {
 		# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
 		total_count = nrow(data)
@@ -351,11 +225,6 @@ with(DATA2, {
 		pop_sd = list()
 		sample_CV = list()
 		pop_CV = list()
-		MAD_mean = list()
-		MAD_median = list()
-		skews = list()
-		kurtosis = list()
-		ginis = list()
 		means = list()
 
 		# Παίρνω τα ονόματα των στηλών από το data frame Προκειμένου να κάνω loop παρακάτω
@@ -445,7 +314,7 @@ with(DATA2, {
 		}
 	}
 
-	useful_plots = function(data, all_stats, num_of_buckets) {
+useful_plots = function(data, all_stats, num_of_buckets) {
 
 		# Βρίσκω τα ονόματα από τις κολόνες του data frame
 		column_names = names(data)
@@ -454,7 +323,6 @@ with(DATA2, {
 		do_specific_plot_for_every_column(data, column_names, 'hist_density', all_stats, num_of_buckets)
 	}
 	
-	#TODO
 	print_statistics_for_all_columns = function(all_stats, column_names) {
 		for(column_name in column_names) {
 			if (column_name %in% names(all_stats[['fivenum']])) {
@@ -495,6 +363,172 @@ with(DATA2, {
 	
 	}
 
+# Αρχικοποίηση μεταβλητών για with που ακολουθεί
+all_stats = NULL
+
+	# Υπολογισμός διάφορων στατιστικών πάνω στο DATA2
+	all_stats = calculate_all_basic_stats(DATA2)
+	print_statistics_for_all_columns(all_stats, names(DATA2))
+
+	# Χρήσιμα Διαγράμματα για κάθε μεταβλητή
+	# num_of_buckets TODO ΚΑΡΦΩΤΉ ΤΙΜΉ
+	num_of_buckets = 10
+	useful_plots(DATA2, all_stats, num_of_buckets)
+
+
+
+print("Θέμα 1β")
+# Θέμα 1β
+# Δημιουργούμε ένα καινούριο factor όπου αν βρούμε από τη μεταβλητή REGION τιμή για την ηπειρώτική
+# Ελλάδα, τότε επιστρέφουμε το λεκτικό "ΗΠΕΙΡΩΤΙΚΗ" αλλιώς εμφανίζει το λεκτικό "ΝΗΣΙΩΤΙΚΗ"
+DATA2$REGION_TWO = as.factor(ifelse(DATA2$REGION %in% c("ATTIKI", "CENTRAL MACEDONIA", "PELOPONNESE", "EAST MACEDONIA THRACE", "THESSALY", "WEST GREECE", "IPEIROS", "CENTRAL GREECE", "WEST MACEDONIA"), "ΗΠΕΙΡΩΤΙΚΗ", "ΝΗΣΙΩΤΙΚΗ"))
+str(DATA2)
+
+print_variable_unique_values_and_summary(DATA2$REGION_TWO, 'REGION_TWO')
+
+
+print("Θέμα 1γ")
+# θέμα 1γ
+# Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής TURNOVER2023
+# όπου το αστέρι είναι 1,2,3,4,5
+# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
+# TURNOVER2023 όπου έχει την αντίστοιχη τιμή αστεριού
+median_turnover_stars1 = median(DATA2$TURNOVER2023[DATA2$STARS == 1], na.rm = TRUE)
+median_turnover_stars2 = median(DATA2$TURNOVER2023[DATA2$STARS == 2], na.rm = TRUE)
+median_turnover_stars3 = median(DATA2$TURNOVER2023[DATA2$STARS == 3], na.rm = TRUE)
+median_turnover_stars4 = median(DATA2$TURNOVER2023[DATA2$STARS == 4], na.rm = TRUE)
+median_turnover_stars5 = median(DATA2$TURNOVER2023[DATA2$STARS == 5], na.rm = TRUE)
+
+# Αν ο ετήσιος τζίρος είναι μικρότερος από 1000 και δεν είναι ΝΑ τότε πολλαπλασιάζω κάθε τιμή της αντίστοιχης στήλης TURNOVER2023 με το 1000
+DATA2$TURNOVER2023 = ifelse(DATA2$TURNOVER2023 < 1000 & !is.na(DATA2$TURNOVER2023), DATA2$TURNOVER2023 * 1000, DATA2$TURNOVER2023)
+# Για κάθε σύνολο ΝΑ τιμών του TURNOVER2023 όπου η κατηγορία του ξενοδοχείου είναι ενός αστέρα Θέτω τον αντίστοιχο median που υπολόγισα παραπάνω
+# To ίδιο εφαρμόζω και για τα άλλα ΝΑ σύνολα τιμών του TURNOVER2023 με βάσει τις άλλες 4 τιμές κατηγορίας ξενοδοχείου
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==1, median_turnover_stars1, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==2, median_turnover_stars2, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==3, median_turnover_stars3, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==4, median_turnover_stars4, DATA2$TURNOVER2023)
+DATA2$TURNOVER2023 = ifelse(is.na(DATA2$TURNOVER2023) & DATA2$STARS==5, median_turnover_stars5, DATA2$TURNOVER2023)
+
+print_variable_unique_values_and_summary(DATA2$TURNOVER2023, 'TURNOVER2023')
+
+print("Θέμα 1δ")
+# θέμα 1δ
+# Αριθμός NA ανά στήλη: nas_per_column είναι ένας πίνακας που δείχνει πόσα NA υπάρχουν σε κάθε στήλη του DATA2
+nas_per_column = colSums(is.na(DATA2))
+
+# Παίρνουμε μόνο εκκείνες της μεταβλητές που έχουν minimum 10 NAs
+columns=which(nas_per_column >= 10)
+print(columns)
+
+counter = 1
+for(num in columns) {
+	column_name = names(columns)[counter]
+	# Εφαρμόζεται μόνο για τις ποσοτικές μεταβλητές
+	if (class(DATA2[[column_name]]) == "numeric") {
+		# Βρίσκουμε την ενδιάμεση τιμή για κάθε σύνολο δεδομένων της μεταβλητής column_name της current επανάληψης (iteration of the for loop)
+		# όπου το αστέρι είναι 1,2,3,4,5
+		# Άρα στο σύνολο είναι πέντε ενδιάμεσες τιμές, μια για κάθε σύνολο δεδομένων της μεταβλητής 
+		# column_name όπου έχει την αντίστοιχη τιμή αστεριού
+		median_column_stars1 = median(DATA2[[column_name]][DATA2$STARS == 1], na.rm = TRUE)
+		median_column_stars2 = median(DATA2[[column_name]][DATA2$STARS == 2], na.rm = TRUE)
+		median_column_stars3 = median(DATA2[[column_name]][DATA2$STARS == 3], na.rm = TRUE)
+		median_column_stars4 = median(DATA2[[column_name]][DATA2$STARS == 4], na.rm = TRUE)
+		median_column_stars5 = median(DATA2[[column_name]][DATA2$STARS == 5], na.rm = TRUE)
+	
+		# DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
+
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==1, median_column_stars1, DATA2[[column_name]])
+
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==2, median_column_stars2, DATA2[[column_name]])
+
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==3, median_column_stars3, DATA2[[column_name]])
+
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==4, median_column_stars4, DATA2[[column_name]])
+
+		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==5, median_column_stars5, DATA2[[column_name]])
+	}
+	counter = counter + 1
+}
+
+
+# Save datafrane in an RDS file for backup
+saveRDS(DATA2, "DATA2.rds")
+
+# Διάβασμα αρχείου δεδομένων RDS όπου είναι αποθηκευμένο το DATA2
+DATA2 = readRDS("DATA2.rds")
+
+attach(DATA2)
+# with(DATA2, {
+
+	str(DATA2)
+	head(DATA2)
+
+	print_all_summaries_per_column(DATA2)
+
+	# Εκτυπώνει για κάθε μεταβλητή του DATA2 τις μοναδικές τιμές που αυτή μπορεί να πάρει
+	# Κατ' ουσίαν τυπώνει το πεδί ορισμού κάθε μεταβλητής του DATA2
+	print_all_unique_values_per_column(DATA2)
+
+	# Αρχικοποίηση μεταβλητών για with που ακολουθεί
+	all_stats = NULL
+
+	# Υπολογισμός διάφορων στατιστικών πάνω στο DATA2
+	all_stats = calculate_all_basic_stats(DATA2)
+	print_statistics_for_all_columns(all_stats, names(DATA2))
+
+	# Χρήσιμα Διαγράμματα για κάθε μεταβλητή
+	# num_of_buckets TODO ΚΑΡΦΩΤΉ ΤΙΜΉ
+	num_of_buckets = 10
+	useful_plots(DATA2, all_stats, num_of_buckets)
+
+	#
+	# Υπολογισμός των διαστημάτων εμπιστοσύνης ανά δοθείσα μέθοδο βάσει των Δυωνιμικών Αναλογιών των τιμών της μεταβλητής
+	#
+	# Παράμετροι:
+	#
+	# default τιμή για το συντελεστή εμπιστοσύνης 0.95
+	# default τιμή μια λίστα με όλες τις τιμές των μεθόδων που ζητείται από το ερώτημα 2α
+	# data είναι το data frame
+	# column_name είναι το όνομα της μεταβλητής για την οποία θέλουμε να υπολογίσουμε τα διαστήματα εμπιστοσύνης των Δυωνιμικών αναλογιών των τιμών της μεταβλητής
+	#
+	# Επιστρέφει μια λίστα που αποτελείται από λίστα με κάθε αντικείμενο να είναι ένα vector από 3 συνιστώσες:
+	# Συντελεστή Εμπιστοσύνης, το Κάτω Όριο του Διαστήματος Εμπιστοσύνης και το Άνω Όριο του Διαστήματος Εμπιστοσύνης
+	#
+	calculate_cis_binom = function(data, column_name, conf_level = 0.95, method_to_use = c("wald", "wilson", "agresti-coull", "jeffreys", "pratt")) {
+	
+		# Εντοπισμός των μοναδικών τιμών της δωθείσης μεταβλητής column_name
+		unique_column_values = unique(data[[column_name]])
+	
+		# Αρχικοποίηση Λίστας Διαστημάτων Εμπιστοσύνης
+		cis = list()
+	
+		# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
+		total_count = nrow(data)
+	
+		# Για κάθε μοναδική τιμή της δοθείσης μεταβλητής column_name
+		for (val in unique_column_values) {
+	
+			# α. Υπολογισμός του πλήθους των παρατηρήσεων της μεταβλητής με τιμή val
+			val_count = sum(data[[column_name]] == val)
+	
+			# β. Υπολογισμών και Αποθήκευση των διαστημάτων εμπιστοσύνης για όλες τις 5 δοθείσες μεθόδους του θέματος 2α
+			cis[[val]] = BinomCI(x = val_count, n = total_count, conf_level, method = method_to_use)
+		}
+		
+		return(cis)
+	}
+
+	print("Θέμα 2α")
+	# θέμα 2α
+	print(calculate_cis_binom(DATA2, 'REGION_TWO'))
+
+	print("Θέμα 2γ")
+	# θέμα 2γ
+	dev.new()
+	par(mfrow = c(1, 2))
+	PlotQQ(which(DATA2$REGION_TWO == 'ΗΠΕΙΡΩΤΙΚΗ'), main = "Έλεγχος Κανονικότητας για Ηπειρωτικές Περιοχές")
+	PlotQQ(which(DATA2$REGION_TWO == 'ΝΗΣΙΩΤΙΚΗ'), main = "Έλεγχος Κανονικότητας για Νησιωτικές Περιοχές")
+
 	# dependent = 'TURNOVER2023'
 	# a = 1.00001
 	# = as.list(rep(TRUE, length(significant_vars)))
@@ -524,26 +558,6 @@ with(DATA2, {
 		}
 		return(DATA2_filtered_new)
 	}
-
-	# Υπολογισμός διάφορων στατιστικών πάνω στο DATA2
-	all_stats = calculate_all_basic_stats(DATA2)
-	print_statistics_for_all_columns(all_stats, names(DATA2))
-
-	# Χρήσιμα Διαγράμματα για κάθε μεταβλητή
-	# num_of_buckets TODO ΚΑΡΦΩΤΉ ΤΙΜΉ
-	num_of_buckets = 10
-	useful_plots(DATA2, all_stats, num_of_buckets)
-
-	print("Θέμα 2α")
-	# θέμα 2α
-	print(calculate_cis_binom(DATA2, 'REGION_TWO'))
-
-	print("Θέμα 2γ")
-	# θέμα 2γ
-	dev.new()
-	par(mfrow = c(1, 2))
-	PlotQQ(which(DATA2$REGION_TWO == 'ΗΠΕΙΡΩΤΙΚΗ'), main = "Έλεγχος Κανονικότητας για Ηπειρωτικές Περιοχές")
-	PlotQQ(which(DATA2$REGION_TWO == 'ΝΗΣΙΩΤΙΚΗ'), main = "Έλεγχος Κανονικότητας για Νησιωτικές Περιοχές")
 
 	print("Θέμα 3α")
 	# Θέμα 3α
@@ -936,7 +950,7 @@ with(DATA2, {
 	cat('\n')
 	cat('\n')
 
-})
+# })
 
 # Επαναφορά όλων των Warnings
 options(warn = 0)
