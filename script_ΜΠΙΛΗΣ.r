@@ -20,12 +20,12 @@ if (!file.exists(paste(getwd(),"\\openjdk.zip", sep = ""))) {
 	download.file("https://builds.openlogic.com/downloadJDK/openlogic-openjdk/22.0.2+9/openlogic-openjdk-22.0.2+9-windows-x64.zip", destfile = paste(getwd(),"\\openjdk.zip", sep = ""))
 }
 
-if (!file.exists(paste(getwd(),"\\Java_01247424m013", sep = ""))) {
-	dir.create(paste(getwd(),"\\Java_01247424m013", sep = ""), recursive = TRUE)
-	unzip(paste(getwd(),"\\openjdk.zip", sep = ""), exdir = paste(getwd(),"\\Java_01247424m013", sep = ""))
+if (!file.exists(paste(getwd(),"\\Java_", Sys.getenv("USERNAME"), sep = ""))) {
+	dir.create(paste(getwd(),"\\Java_", Sys.getenv("USERNAME"), sep = ""), recursive = TRUE)
+	unzip(paste(getwd(),"\\openjdk.zip", sep = ""), exdir = paste(getwd(),"\\Java_", Sys.getenv("USERNAME"), sep = ""))
 }
 
-JAVA_PATH_DEF = paste(getwd(),"\\Java_01247424m013\\openlogic-openjdk-22.0.2+9-windows-x64", sep = "")
+JAVA_PATH_DEF = paste(getwd(),"\\Java_", Sys.getenv("USERNAME"),"\\openlogic-openjdk-22.0.2+9-windows-x64", sep = "")
 
 # Αρχικοποιώ τη μεταβλητή περιβάλλοντος JAVA_HOME
 Sys.setenv(JAVA_HOME = JAVA_PATH_DEF)  # Replace with your Java installation path
@@ -63,6 +63,10 @@ if (!requireNamespace("lmtest", quietly = TRUE)) {
   install.packages("lmtest", repos = "https://cran.rstudio.com/")
 }
 
+if (!requireNamespace("R6", quietly = TRUE)) {
+  install.packages("R6", repos = "https://cran.rstudio.com/")
+}
+
 # Εισαγωγή Βιβλιοθηκών xlsx και DescTools
 library(xlsx)
 library(DescTools)
@@ -72,8 +76,10 @@ library(tcltk)
 library(car)
 # Ανεξαρτησία των Υπολοίπων (Residuals)
 library(lmtest)
+# Χρήση κλάσεων
+library(R6)
 
-# Επανάληψη εφαρμογής της loop μέχρι να έχει διαλέξει ο χρήστης το 
+# Επανάληψη εφαρμογής της loop μέχρι να έχει διαλέξει ο χρήστης το
 # Παρόν αρχείο R.
 # Αν ο χρήστης πατήσει cancel τότε ξαναβγαίνει το browse
 # Αν ο χρήστης διαλέξει άλλο αρχείο από το παρόν τότε ξανάβγαίνει το browse
@@ -167,15 +173,17 @@ if (file.exists("DATA1.rds")) {
 
 if (file.exists("DATA2.rds")) {
 	removed = file.remove("DATA2.rds")
-} 
+}
 
 # Διάβασμα του xlsx σε Data Frame
+# TODO recognize type of each column using xlsx library automatically
 DATA1 = read.xlsx(xlsx_path, sheetIndex=1, colClasses = c("numeric", "character", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"))
 
 # Η έξοδοες του προγράμματος πηγαίνει τόσο στο παρακάτω αρχείο όσο και στην κονσόλα (split = TRUE)
 sink("output.txt", split = TRUE)
 
 # Μετατροπή των κατηγορικών μεταβλητών σε factors
+# TODO μετατροπή σε factors αυτόματα
 DATA1$STARS = as.factor(DATA1$STARS)
 DATA1$REGION = as.factor(DATA1$REGION)
 DATA1$OPERATION = as.factor(DATA1$OPERATION)
@@ -210,7 +218,7 @@ print_all_summaries_per_column(DATA1)
 print_all_unique_values_per_column(DATA1)
 
 # Save datafrane in an RDS file for backup
-saveRDS(DATA1, "DATA1.rds") 
+saveRDS(DATA1, "DATA1.rds")
 
 # Δημιουργία deep copy του DATA1 σε DATA2
 DATA2 = readRDS("DATA1.rds")
@@ -218,7 +226,7 @@ DATA2 = readRDS("DATA1.rds")
 	calculate_all_basic_stats = function(data) {
 		# Συνολικός Αριθμός παρατηρήσεων της μεταβλητής column_name
 		total_count = nrow(data)
-	
+
 		# Αρχικοποίηση στατιστικών
 		fivenum = list()
 		sample_sd = list()
@@ -256,7 +264,7 @@ DATA2 = readRDS("DATA1.rds")
 
 	# Για κάθε κολόνα εκτυπώνω το συγκεκριμένο τύπο από plots που περιγράφεται από τη μεταβλητή plot_type
 	# Τα plots τυπώνονται ανά figure με 2 γραμμές και 3 στήλες και αποθηκεύονται σε εικόνες PNG με όνομα που βασίζεται στον τύπο του Plot και έναν αύξων αριθμό
-	do_specific_plot_for_every_column = function(data, column_names, plot_type, all_stats, num_of_buckets) {
+	do_specific_plot_for_every_column = function(data, column_names, plot_type, all_stats, num_of_buckets, num_figs_row, num_figs_col) {
 		counter = 0
 		num_new_plots = 0
 		# hist για αριθμητικές τιμές
@@ -279,7 +287,7 @@ DATA2 = readRDS("DATA1.rds")
 					dev.new()
 
 					# Divide plotting area into 2 rows and 3 columns
-					par(mfrow = c(2, 3))
+					par(mfrow = c(num_figs_row, num_figs_col))
 
 					# Open the PNG device and specify the file path
 					# png(paste(plot_type, "_", num_new_plots, ".png"), width = 1600, height = 900)
@@ -300,16 +308,16 @@ DATA2 = readRDS("DATA1.rds")
 						axes=TRUE, labels=TRUE, na.rm=TRUE)
 					lines(density_data)
 				}
-				
+
 				counter = counter + 1
 			}
 		}
 
 		if (num_new_plots > 0) {
-			# Close the device to save the plot
+			# TODO Close the device to save the plot
 			# dev.off()
 
-			# Close the plot window
+			# TODO Close the plot window
 			# graphics.off()
 		}
 	}
@@ -318,11 +326,11 @@ useful_plots = function(data, all_stats, num_of_buckets) {
 
 		# Βρίσκω τα ονόματα από τις κολόνες του data frame
 		column_names = names(data)
-		
-		do_specific_plot_for_every_column(data, column_names, 'boxplot', all_stats, num_of_buckets)
-		do_specific_plot_for_every_column(data, column_names, 'hist_density', all_stats, num_of_buckets)
+
+		do_specific_plot_for_every_column(data, column_names, 'boxplot', all_stats, num_of_buckets, 2, 3)
+		do_specific_plot_for_every_column(data, column_names, 'hist_density', all_stats, num_of_buckets, 2, 3)
 	}
-	
+
 	print_statistics_for_all_columns = function(all_stats, column_names) {
 		for(column_name in column_names) {
 			if (column_name %in% names(all_stats[['fivenum']])) {
@@ -350,7 +358,7 @@ useful_plots = function(data, all_stats, num_of_buckets) {
 				cat('\n')
 				cat('\n')
 				print(paste('Πληθυσμιακή Μεταβλητότητα: ', all_stats[['pop_CV']][[column_name]]))
-				
+
 				cat('\n')
 				cat('\n')
 				cat('\n')
@@ -358,9 +366,9 @@ useful_plots = function(data, all_stats, num_of_buckets) {
 				cat('\n')
 				cat('\n')
 			}
-	
+
 		}
-	
+
 	}
 
 # Αρχικοποίηση μεταβλητών για with που ακολουθεί
@@ -374,6 +382,11 @@ all_stats = NULL
 	# num_of_buckets TODO ΚΑΡΦΩΤΉ ΤΙΜΉ
 	num_of_buckets = 10
 	useful_plots(DATA2, all_stats, num_of_buckets)
+
+
+
+
+	# ΩΣ ΕΔΩ
 
 
 
