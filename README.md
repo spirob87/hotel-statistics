@@ -44,15 +44,20 @@ The Plumber service defined in `UI.r` runs
 
 ### Run locally
 
-Install the required R packages. The `xlsx` package also requires Java and a
-valid `JAVA_HOME`:
-
+1. Install the required R packages within ther R.exe interpreter.
 ```r
 install.packages(c(
   "plumber", "jsonlite", "zip", "xlsx", "DescTools", "car", "lmtest",
   "rootSolve", "R6"
 ))
 ```
+2. The `xlsx` package also requires Java and a valid `JAVA_HOME`. The version of java for which the project worked is:
+
+[OpenLogic OpenJDK 22.0.2+9 for Windows x64](https://builds.openlogic.com/downloadJDK/openlogic-openjdk/22.0.2+9/openlogic-openjdk-22.0.2+9-windows-x64.zip)
+
+Download it and install it using proper JAVA_HOME and PATH configuration
+
+
 
 In a separate PowerShell or Command Prompt opened in the project directory,
 run:
@@ -119,8 +124,8 @@ request body.
 | `num_of_buckets` | `10` | Number of buckets. |
 | `num_rows` | `2` | Number of plot rows per figure. |
 | `num_cols` | `3` | Number of plot columns per figure. |
-| `colClasses` | 23-type vector | URL-encoded JSON array with one type per first-worksheet column. Supported types: `numeric`, `character`, `integer`, `logical`, `Date`, and `POSIXct`. The API validates its length against the worksheet. |
-| `factor_columns` | `STARS`, `REGION`, `OPERATION`, `CHAIN`, `HOTELEMPLOYEES01`, `BOOKINGOTA` | URL-encoded JSON array of first-worksheet column names to convert to factors. Use `factor_columns=%5B%5D` to convert none. |
+| `colClasses` | ["numeric", "character", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"] | URL-encoded JSON array with one type per first-worksheet column. Supported types: `numeric`, `character`, `integer`, `logical`, `Date`, and `POSIXct`. The API validates its length against the worksheet. |
+| `factor_columns` | ["STARS", "REGION", "OPERATION", "CHAIN", "HOTELEMPLOYEES01", "BOOKINGOTA"] | URL-encoded JSON array of first-worksheet column names to convert to factors. Use `factor_columns=%5B%5D` to convert none. |
 
 ### Response
 
