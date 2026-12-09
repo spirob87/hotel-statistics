@@ -1,0 +1,12 @@
+services:
+  hotel-stats-api:
+    build: .
+    working_dir: /app
+    environment:
+      JAVA_HOME: /usr/lib/jvm/default-java
+      PLUMBER_HOST: 0.0.0.0
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    volumes:
+      - .:/app

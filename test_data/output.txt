@@ -1,5 +1,5 @@
-[1] "Το αρχείο εισήχθηκε επιτυχώς"
-[1] "Θέμα 1α"
+[1] "The file was imported successfully"
+[1] "Question 1a"
 'data.frame':	744 obs. of  23 variables:
  $ aa                : num  1 2 3 4 5 6 7 8 9 10 ...
  $ STARS             : Factor w/ 5 levels "1","2","3","4",..: 4 5 4 5 4 4 3 4 2 1 ...
@@ -24,34 +24,6 @@
  $ EMPLOYEES0823     : num  50 110 16 23 1 NA 5 NA 7 1 ...
  $ DIRECTEMPLCOST23  : num  8e+05 1e+06 NA NA 5e+00 ...
  $ INDIRECTEMPLCOST23: num  200000 250000 NA NA 1 ...
-  aa STARS       REGION ROOMS BEDS OPERATION CHAIN MONTHS ARR0523 ARR0823
-1  1     4       ATTIKI    98  139 YEARROUND    NO     12     207     182
-2  2     5        CRETE   199  404  SEASONAL   YES      6     102     200
-3  3     4 SOUTH AEGEAN    25   43  SEASONAL    NO      7     269     334
-4  4     5       ATTIKI    39   77 YEARROUND    NO     12     278     294
-5  5     4 SOUTH AEGEAN    31   49  SEASONAL    NO      4       0     100
-6  6     4       ATTIKI    38   71 YEARROUND    NO     12     279     254
-  ARR1023 OR0523 OR0823 OR1023 TURNOVER2023 FOREIGNSPCNT BOOKINGOTA
-1     186     93     95     94      6000000           99        YES
-2     110     70     98     68      4800000           95        YES
-3     205     80     88     80      1200000           90        YES
-4     261     83     79     80      2760000           90        YES
-5       0      0     75      0       120000           90        YES
-6     256     90     88     90      2800000           90        YES
-  BOOKINGOTAPCNT HOTELEMPLOYEES01 EMPLOYEES0523 EMPLOYEES0823 DIRECTEMPLCOST23
-1             68                1            49            50            8e+05
-2             12                1           100           110            1e+06
-3             70                1            16            16               NA
-4             50                1            23            23               NA
-5             20                1            NA             1            5e+00
-6             35                2            NA            NA               NA
-  INDIRECTEMPLCOST23
-1             200000
-2             250000
-3                 NA
-4                 NA
-5                  1
-6                 NA
        aa        STARS                 REGION        ROOMS       
  Min.   :  1.0   1: 54   SOUTH AEGEAN     :140   Min.   :  2.00  
  1st Qu.:186.8   2:194   CRETE            :106   1st Qu.: 18.00  
@@ -67,7 +39,7 @@
  Mean   : 115.18                             Mean   : 7.639   Mean   : 86.88  
  3rd Qu.: 114.25                             3rd Qu.:12.000   3rd Qu.:110.00  
  Max.   :1483.00                             Max.   :12.000   Max.   :650.00  
-                                             NA's   :15       NA's   :130     
+                                             NAs    :15       NAs    :130     
     ARR0823         ARR1023           OR0523           OR0823      
  Min.   :  0.0   Min.   :  0.00   Min.   :  0.00   Min.   :  0.00  
  1st Qu.: 70.0   1st Qu.: 50.00   1st Qu.: 30.00   1st Qu.: 85.00  
@@ -75,15 +47,15 @@
  Mean   :129.2   Mean   : 84.98   Mean   : 51.44   Mean   : 86.55  
  3rd Qu.:143.5   3rd Qu.:110.00   3rd Qu.: 75.00   3rd Qu.: 97.00  
  Max.   :900.0   Max.   :502.00   Max.   :100.00   Max.   :100.00  
- NA's   :78      NA's   :179      NA's   :147      NA's   :78      
+ NAs    :78      NAs    :179      NAs    :147      NAs    :78      
      OR1023        TURNOVER2023        FOREIGNSPCNT    BOOKINGOTA
- Min.   :  0.00   Min.   :        0   Min.   :  0.00   YES :582  
- 1st Qu.: 25.00   1st Qu.:    92036   1st Qu.: 50.00   NA's:162  
+ Min.   :  0.00   Min.   :        0   Min.   :  0.00   YES:582   
+ 1st Qu.: 25.00   1st Qu.:    92036   1st Qu.: 50.00   NAs:162   
  Median : 50.00   Median :   270000   Median : 85.00             
  Mean   : 48.29   Mean   :  1551559   Mean   : 70.42             
  3rd Qu.: 75.00   3rd Qu.:  1100000   3rd Qu.: 95.00             
  Max.   :100.00   Max.   :100000000   Max.   :100.00             
- NA's   :178      NA's   :146         NA's   :162                
+ NAs    :178      NAs    :146         NAs    :162                
  BOOKINGOTAPCNT   HOTELEMPLOYEES01 EMPLOYEES0523    EMPLOYEES0823   
  Min.   :  0.00   1:631            Min.   :  0.00   Min.   :  0.00  
  1st Qu.: 15.00   2:113            1st Qu.:  2.00   1st Qu.:  4.00  
@@ -91,7 +63,7 @@
  Mean   : 37.23                    Mean   : 23.75   Mean   : 28.27  
  3rd Qu.: 55.00                    3rd Qu.: 20.00   3rd Qu.: 22.50  
  Max.   :100.00                    Max.   :522.00   Max.   :574.00  
- NA's   :168                       NA's   :177      NA's   :157     
+ NAs    :168                       NAs    :177      NAs    :157     
  DIRECTEMPLCOST23  INDIRECTEMPLCOST23
  Min.   :      0   Min.   :      0   
  1st Qu.:   8038   1st Qu.:   4000   
@@ -99,7 +71,7 @@
  Mean   : 314948   Mean   :  98668   
  3rd Qu.: 200000   3rd Qu.:  70510   
  Max.   :9181209   Max.   :2500000   
- NA's   :292       NA's   :325       
+ NAs    :292       NAs    :325       
 ---------------------------------------
     SUMMARY  aa 
 ---------------------------------------
@@ -167,7 +139,7 @@
 ---------------------------------------
     SUMMARY  MONTHS 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
   1.000   6.000   6.000   7.639  12.000  12.000      15 
 
 
@@ -175,7 +147,7 @@
 ---------------------------------------
     SUMMARY  ARR0523 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   50.00   65.00   86.88  110.00  650.00     130 
 
 
@@ -183,7 +155,7 @@
 ---------------------------------------
     SUMMARY  ARR0823 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
     0.0    70.0    95.0   129.2   143.5   900.0      78 
 
 
@@ -191,7 +163,7 @@
 ---------------------------------------
     SUMMARY  ARR1023 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   50.00   68.00   84.98  110.00  502.00     179 
 
 
@@ -199,7 +171,7 @@
 ---------------------------------------
     SUMMARY  OR0523 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   30.00   51.00   51.44   75.00  100.00     147 
 
 
@@ -207,7 +179,7 @@
 ---------------------------------------
     SUMMARY  OR0823 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   85.00   91.84   86.55   97.00  100.00      78 
 
 
@@ -215,7 +187,7 @@
 ---------------------------------------
     SUMMARY  OR1023 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   25.00   50.00   48.29   75.00  100.00     178 
 
 
@@ -223,7 +195,7 @@
 ---------------------------------------
     SUMMARY  TURNOVER2023 
 ---------------------------------------
-     Min.   1st Qu.    Median      Mean   3rd Qu.      Max.      NA's 
+     Min.   1st Qu.    Median      Mean   3rd Qu.      Max.       NAs 
         0     92036    270000   1551559   1100000 100000000       146 
 
 
@@ -231,7 +203,7 @@
 ---------------------------------------
     SUMMARY  FOREIGNSPCNT 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   50.00   85.00   70.42   95.00  100.00     162 
 
 
@@ -239,15 +211,15 @@
 ---------------------------------------
     SUMMARY  BOOKINGOTA 
 ---------------------------------------
- YES NA's 
- 582  162 
+YES NAs 
+582 162 
 
 
 
 ---------------------------------------
     SUMMARY  BOOKINGOTAPCNT 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00   15.00   33.34   37.23   55.00  100.00     168 
 
 
@@ -263,7 +235,7 @@
 ---------------------------------------
     SUMMARY  EMPLOYEES0523 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00    2.00    7.00   23.75   20.00  522.00     177 
 
 
@@ -271,7 +243,7 @@
 ---------------------------------------
     SUMMARY  EMPLOYEES0823 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
    0.00    4.00    9.00   28.27   22.50  574.00     157 
 
 
@@ -279,7 +251,7 @@
 ---------------------------------------
     SUMMARY  DIRECTEMPLCOST23 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
       0    8038   50000  314948  200000 9181209     292 
 
 
@@ -287,7 +259,7 @@
 ---------------------------------------
     SUMMARY  INDIRECTEMPLCOST23 
 ---------------------------------------
-   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.    NA's 
+   Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
       0    4000   20000   98668   70510 2500000     325 
 
 
@@ -798,26 +770,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  aa 
 ---------------------------------------
-[1] "Ελάχιστο:  1"
-[1] "1o Ποσοστημόριο:  186.5"
-[1] "Διάμεσος:  372.5"
-[1] "3ο Ποσοστημόριο:  558.5"
-[1] "Μέγιστο:  744"
+[1] "Minimum:  1"
+[1] "1st quartile:  186.5"
+[1] "Median:  372.5"
+[1] "3rd quartile:  558.5"
+[1] "Maximum:  744"
 
 
-[1] "Μέσος όρος:  372.5"
+[1] "Mean:  372.5"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  214.918589237879"
+[1] "Sample standard deviation:  214.918589237879"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  214.629720166322"
+[1] "Population standard deviation:  214.629720166322"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.577027194284822"
+[1] "Sample coefficient of variation:  0.577027194284822"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.576962655672157"
+[1] "Population coefficient of variation:  0.576962655672157"
+
+
+[1] "Mean absolute deviation from the mean:  186"
+
+
+[1] "Median absolute deviation:  275.7636"
+
+
+[1] "Geometric mean:  275.261042750258"
+
+
+[1] "Kurtosis:  -1.20483978197813"
+
+
+[1] "Skewness:  0"
+
+
+[1] "Gini coefficient:  0.333333333333333"
 
 
 
@@ -827,26 +817,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  ROOMS 
 ---------------------------------------
-[1] "Ελάχιστο:  2"
-[1] "1o Ποσοστημόριο:  18"
-[1] "Διάμεσος:  29"
-[1] "3ο Ποσοστημόριο:  60"
-[1] "Μέγιστο:  710"
+[1] "Minimum:  2"
+[1] "1st quartile:  18"
+[1] "Median:  29"
+[1] "3rd quartile:  60"
+[1] "Maximum:  710"
 
 
-[1] "Μέσος όρος:  57.5349462365591"
+[1] "Mean:  57.5349462365591"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  79.2373225561364"
+[1] "Sample standard deviation:  79.2373225561364"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  79.1308207785072"
+[1] "Population standard deviation:  79.1308207785072"
 
 
-[1] "Δειγματική Μεταβλητότητα:  1.38025215985207"
+[1] "Sample coefficient of variation:  1.38025215985207"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  1.37720338227738"
+[1] "Population coefficient of variation:  1.37720338227738"
+
+
+[1] "Mean absolute deviation from the mean:  47.9091947045901"
+
+
+[1] "Median absolute deviation:  22.239"
+
+
+[1] "Geometric mean:  33.8692665322218"
+
+
+[1] "Kurtosis:  18.146347468582"
+
+
+[1] "Skewness:  3.68121973946594"
+
+
+[1] "Gini coefficient:  0.548925701853472"
 
 
 
@@ -856,26 +864,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  BEDS 
 ---------------------------------------
-[1] "Ελάχιστο:  4"
-[1] "1o Ποσοστημόριο:  35.5"
-[1] "Διάμεσος:  59.5"
-[1] "3ο Ποσοστημόριο:  114.5"
-[1] "Μέγιστο:  1483"
+[1] "Minimum:  4"
+[1] "1st quartile:  35.5"
+[1] "Median:  59.5"
+[1] "3rd quartile:  114.5"
+[1] "Maximum:  1483"
 
 
-[1] "Μέσος όρος:  115.180107526882"
+[1] "Mean:  115.180107526882"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  165.039111419805"
+[1] "Sample standard deviation:  165.039111419805"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  164.817284657144"
+[1] "Population standard deviation:  164.817284657144"
 
 
-[1] "Δειγματική Μεταβλητότητα:  1.4363519427259"
+[1] "Sample coefficient of variation:  1.4363519427259"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  1.43287860172631"
+[1] "Population coefficient of variation:  1.43287860172631"
+
+
+[1] "Mean absolute deviation from the mean:  97.3754841600185"
+
+
+[1] "Median absolute deviation:  46.7019"
+
+
+[1] "Geometric mean:  66.9150886396117"
+
+
+[1] "Kurtosis:  18.221550757992"
+
+
+[1] "Skewness:  3.74600255568372"
+
+
+[1] "Gini coefficient:  0.556806039430229"
 
 
 
@@ -885,26 +911,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  MONTHS 
 ---------------------------------------
-[1] "Ελάχιστο:  1"
-[1] "1o Ποσοστημόριο:  6"
-[1] "Διάμεσος:  6"
-[1] "3ο Ποσοστημόριο:  12"
-[1] "Μέγιστο:  12"
+[1] "Minimum:  1"
+[1] "1st quartile:  6"
+[1] "Median:  6"
+[1] "3rd quartile:  12"
+[1] "Maximum:  12"
 
 
-[1] "Μέσος όρος:  7.63923182441701"
+[1] "Mean:  7.63923182441701"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  3.01236416633749"
+[1] "Sample standard deviation:  3.01236416633749"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  3.00831528976983"
+[1] "Population standard deviation:  3.00831528976983"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.394277218560278"
+[1] "Sample coefficient of variation:  0.394277218560278"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.394328151779499"
+[1] "Population coefficient of variation:  0.394328151779499"
+
+
+[1] "Mean absolute deviation from the mean:  2.65141003422769"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  7.05425486378014"
+
+
+[1] "Kurtosis:  -1.23708181100806"
+
+
+[1] "Skewness:  0.471665986031657"
+
+
+[1] "Gini coefficient:  0.213469776766598"
 
 
 
@@ -914,26 +958,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  ARR0523 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  50"
-[1] "Διάμεσος:  65"
-[1] "3ο Ποσοστημόριο:  110"
-[1] "Μέγιστο:  650"
+[1] "Minimum:  0"
+[1] "1st quartile:  50"
+[1] "Median:  65"
+[1] "3rd quartile:  110"
+[1] "Maximum:  650"
 
 
-[1] "Μέσος όρος:  86.8778664495114"
+[1] "Mean:  86.8778664495114"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  68.7924679228183"
+[1] "Sample standard deviation:  68.7924679228183"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  68.7000049282984"
+[1] "Population standard deviation:  68.7000049282984"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.792316328034466"
+[1] "Sample coefficient of variation:  0.792316328034466"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.791829619374881"
+[1] "Population coefficient of variation:  0.791829619374881"
+
+
+[1] "Mean absolute deviation from the mean:  45.3688092711859"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  13.5036451689574"
+
+
+[1] "Skewness:  2.96592282682136"
+
+
+[1] "Gini coefficient:  0.36124820368402"
 
 
 
@@ -943,26 +1005,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  ARR0823 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  70"
-[1] "Διάμεσος:  95"
-[1] "3ο Ποσοστημόριο:  144"
-[1] "Μέγιστο:  900"
+[1] "Minimum:  0"
+[1] "1st quartile:  70"
+[1] "Median:  95"
+[1] "3rd quartile:  144"
+[1] "Maximum:  900"
 
 
-[1] "Μέσος όρος:  129.191201201201"
+[1] "Mean:  129.191201201201"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  103.999729874136"
+[1] "Sample standard deviation:  103.999729874136"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  103.859945290972"
+[1] "Population standard deviation:  103.859945290972"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.80548786034095"
+[1] "Sample coefficient of variation:  0.80548786034095"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.805006292279673"
+[1] "Population coefficient of variation:  0.805006292279673"
+
+
+[1] "Mean absolute deviation from the mean:  67.8640400761121"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  12.7241525789764"
+
+
+[1] "Skewness:  2.98220945424467"
+
+
+[1] "Gini coefficient:  0.359783673562716"
 
 
 
@@ -972,26 +1052,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  ARR1023 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  50"
-[1] "Διάμεσος:  68"
-[1] "3ο Ποσοστημόριο:  110"
-[1] "Μέγιστο:  502"
+[1] "Minimum:  0"
+[1] "1st quartile:  50"
+[1] "Median:  68"
+[1] "3rd quartile:  110"
+[1] "Maximum:  502"
 
 
-[1] "Μέσος όρος:  84.9770265486726"
+[1] "Mean:  84.9770265486726"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  64.3657568645452"
+[1] "Sample standard deviation:  64.3657568645452"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  64.2792437504799"
+[1] "Population standard deviation:  64.2792437504799"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.757883511544198"
+[1] "Sample coefficient of variation:  0.757883511544198"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.757448918593053"
+[1] "Population coefficient of variation:  0.757448918593053"
+
+
+[1] "Mean absolute deviation from the mean:  44.4470005795285"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  8.6630151133655"
+
+
+[1] "Skewness:  2.35809771018136"
+
+
+[1] "Gini coefficient:  0.365807798703694"
 
 
 
@@ -1001,26 +1099,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  OR0523 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  30"
-[1] "Διάμεσος:  51"
-[1] "3ο Ποσοστημόριο:  75"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  30"
+[1] "Median:  51"
+[1] "3rd quartile:  75"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  51.4377889447236"
+[1] "Mean:  51.4377889447236"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  27.4929985498873"
+[1] "Sample standard deviation:  27.4929985498873"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  27.4560455948471"
+[1] "Population standard deviation:  27.4560455948471"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.534522607257238"
+[1] "Sample coefficient of variation:  0.534522607257238"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.534490286497967"
+[1] "Population coefficient of variation:  0.534490286497967"
+
+
+[1] "Mean absolute deviation from the mean:  23.5382542528387"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -1.07361099215579"
+
+
+[1] "Skewness:  -0.185103290338889"
+
+
+[1] "Gini coefficient:  0.307658513488241"
 
 
 
@@ -1030,26 +1146,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  OR0823 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  85"
-[1] "Διάμεσος:  91.84"
-[1] "3ο Ποσοστημόριο:  97"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  85"
+[1] "Median:  91.84"
+[1] "3rd quartile:  97"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  86.5483633633634"
+[1] "Mean:  86.5483633633634"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  17.383089679084"
+[1] "Sample standard deviation:  17.383089679084"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  17.3597253112358"
+[1] "Population standard deviation:  17.3597253112358"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.200785162956637"
+[1] "Sample coefficient of variation:  0.200785162956637"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.200848277235505"
+[1] "Population coefficient of variation:  0.200848277235505"
+
+
+[1] "Mean absolute deviation from the mean:  11.7110891071251"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  6.16401085366246"
+
+
+[1] "Skewness:  -2.38727109563978"
+
+
+[1] "Gini coefficient:  0.0915630486815463"
 
 
 
@@ -1059,26 +1193,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  OR1023 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  25"
-[1] "Διάμεσος:  50"
-[1] "3ο Ποσοστημόριο:  75"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  25"
+[1] "Median:  50"
+[1] "3rd quartile:  75"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  48.2863250883392"
+[1] "Mean:  48.2863250883392"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  29.1770927772336"
+[1] "Sample standard deviation:  29.1770927772336"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  29.1378762546836"
+[1] "Population standard deviation:  29.1378762546836"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.604375048472506"
+[1] "Sample coefficient of variation:  0.604375048472506"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.604251674233947"
+[1] "Population coefficient of variation:  0.604251674233947"
+
+
+[1] "Mean absolute deviation from the mean:  25.3786119192398"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -1.20107750233761"
+
+
+[1] "Skewness:  -0.101898642940804"
+
+
+[1] "Gini coefficient:  0.348380372951074"
 
 
 
@@ -1088,26 +1240,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  TURNOVER2023 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  91381.77"
-[1] "Διάμεσος:  270000"
-[1] "3ο Ποσοστημόριο:  1100000"
-[1] "Μέγιστο:  1e+08"
+[1] "Minimum:  0"
+[1] "1st quartile:  91381.77"
+[1] "Median:  270000"
+[1] "3rd quartile:  1100000"
+[1] "Maximum:  1e+08"
 
 
-[1] "Μέσος όρος:  1551558.64780936"
+[1] "Mean:  1551558.64780936"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  5205235.41347466"
+[1] "Sample standard deviation:  5205235.41347466"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  5198239.12931677"
+[1] "Population standard deviation:  5198239.12931677"
 
 
-[1] "Δειγματική Μεταβλητότητα:  3.41658423325845"
+[1] "Sample coefficient of variation:  3.41658423325845"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  3.3548428355086"
+[1] "Population coefficient of variation:  3.3548428355086"
+
+
+[1] "Mean absolute deviation from the mean:  1972432.66422367"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  216.842630505505"
+
+
+[1] "Skewness:  12.5642623089256"
+
+
+[1] "Gini coefficient:  0.79456278189365"
 
 
 
@@ -1117,26 +1287,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  FOREIGNSPCNT 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  50"
-[1] "Διάμεσος:  85"
-[1] "3ο Ποσοστημόριο:  95"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  50"
+[1] "Median:  85"
+[1] "3rd quartile:  95"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  70.4207216494845"
+[1] "Mean:  70.4207216494845"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  30.7385176999566"
+[1] "Sample standard deviation:  30.7385176999566"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  30.6972024879943"
+[1] "Population standard deviation:  30.6972024879943"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.436453914310469"
+[1] "Sample coefficient of variation:  0.436453914310469"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.436498192292831"
+[1] "Population coefficient of variation:  0.436498192292831"
+
+
+[1] "Mean absolute deviation from the mean:  26.0206610691891"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -0.423541987433829"
+
+
+[1] "Skewness:  -0.949850607330104"
+
+
+[1] "Gini coefficient:  0.233993431248857"
 
 
 
@@ -1146,26 +1334,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  BOOKINGOTAPCNT 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  15"
-[1] "Διάμεσος:  33.335"
-[1] "3ο Ποσοστημόριο:  55"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  15"
+[1] "Median:  33.335"
+[1] "3rd quartile:  55"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  37.2310069444444"
+[1] "Mean:  37.2310069444444"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  25.4483366370573"
+[1] "Sample standard deviation:  25.4483366370573"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  25.4141318835129"
+[1] "Population standard deviation:  25.4141318835129"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.6837836107687"
+[1] "Sample coefficient of variation:  0.6837836107687"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.683525338840042"
+[1] "Population coefficient of variation:  0.683525338840042"
+
+
+[1] "Mean absolute deviation from the mean:  21.3391326678241"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -0.732535533919413"
+
+
+[1] "Skewness:  0.512111571708898"
+
+
+[1] "Gini coefficient:  0.38754357575976"
 
 
 
@@ -1175,26 +1381,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  EMPLOYEES0523 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  2"
-[1] "Διάμεσος:  7"
-[1] "3ο Ποσοστημόριο:  20"
-[1] "Μέγιστο:  522"
+[1] "Minimum:  0"
+[1] "1st quartile:  2"
+[1] "Median:  7"
+[1] "3rd quartile:  20"
+[1] "Maximum:  522"
 
 
-[1] "Μέσος όρος:  23.7548500881834"
+[1] "Mean:  23.7548500881834"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  49.5097328505192"
+[1] "Sample standard deviation:  49.5097328505192"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  49.4431875106664"
+[1] "Population standard deviation:  49.4431875106664"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.09924469241159"
+[1] "Sample coefficient of variation:  2.09924469241159"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.08419470831126"
+[1] "Population coefficient of variation:  2.08419470831126"
+
+
+[1] "Mean absolute deviation from the mean:  27.1346826796562"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  27.4786201255577"
+
+
+[1] "Skewness:  4.50569049094851"
+
+
+[1] "Gini coefficient:  0.725532547320414"
 
 
 
@@ -1204,26 +1428,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  EMPLOYEES0823 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  4"
-[1] "Διάμεσος:  9"
-[1] "3ο Ποσοστημόριο:  22.5"
-[1] "Μέγιστο:  574"
+[1] "Minimum:  0"
+[1] "1st quartile:  4"
+[1] "Median:  9"
+[1] "3rd quartile:  22.5"
+[1] "Maximum:  574"
 
 
-[1] "Μέσος όρος:  28.2657580919932"
+[1] "Mean:  28.2657580919932"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  56.5635427777111"
+[1] "Sample standard deviation:  56.5635427777111"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  56.4875165105368"
+[1] "Population standard deviation:  56.4875165105368"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.01393403688609"
+[1] "Sample coefficient of variation:  2.01393403688609"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.00113305270711"
+[1] "Population coefficient of variation:  2.00113305270711"
+
+
+[1] "Mean absolute deviation from the mean:  31.1390519750761"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  25.3542946800558"
+
+
+[1] "Skewness:  4.3863372532454"
+
+
+[1] "Gini coefficient:  0.702295361718794"
 
 
 
@@ -1233,26 +1475,44 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  DIRECTEMPLCOST23 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  8025"
-[1] "Διάμεσος:  50000"
-[1] "3ο Ποσοστημόριο:  2e+05"
-[1] "Μέγιστο:  9181209"
+[1] "Minimum:  0"
+[1] "1st quartile:  8025"
+[1] "Median:  50000"
+[1] "3rd quartile:  2e+05"
+[1] "Maximum:  9181209"
 
 
-[1] "Μέσος όρος:  314948.106792035"
+[1] "Mean:  314948.106792035"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  899600.455837221"
+[1] "Sample standard deviation:  899600.455837221"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  898391.31543959"
+[1] "Population standard deviation:  898391.31543959"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.9063264027693"
+[1] "Sample coefficient of variation:  2.9063264027693"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.85634501823261"
+[1] "Population coefficient of variation:  2.85634501823261"
+
+
+[1] "Mean absolute deviation from the mean:  415314.361264978"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  40.3235977701725"
+
+
+[1] "Skewness:  5.75001097285039"
+
+
+[1] "Gini coefficient:  0.817451293997683"
 
 
 
@@ -1262,34 +1522,51 @@ Levels: 1 2
 ---------------------------------------
      Basic Statistics  INDIRECTEMPLCOST23 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  4000"
-[1] "Διάμεσος:  20000"
-[1] "3ο Ποσοστημόριο:  70509.5"
-[1] "Μέγιστο:  2500000"
+[1] "Minimum:  0"
+[1] "1st quartile:  4000"
+[1] "Median:  20000"
+[1] "3rd quartile:  70509.5"
+[1] "Maximum:  2500000"
 
 
-[1] "Μέσος όρος:  98667.7872553699"
+[1] "Mean:  98667.7872553699"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  258782.128120042"
+[1] "Sample standard deviation:  258782.128120042"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  258434.302679021"
+[1] "Population standard deviation:  258434.302679021"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.66425979159266"
+[1] "Sample coefficient of variation:  2.66425979159266"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.62276205151199"
+[1] "Population coefficient of variation:  2.62276205151199"
+
+
+[1] "Mean absolute deviation from the mean:  125184.322129061"
+
+
+[1] "Median absolute deviation:  NA"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  35.8309929574276"
+
+
+[1] "Skewness:  5.40286379718908"
+
+
+[1] "Gini coefficient:  0.796129919214183"
 
 
 
 
 
 
-NULL
-[1] "Θέμα 1β"
+[1] "Question 1b"
 'data.frame':	744 obs. of  24 variables:
  $ aa                : num  1 2 3 4 5 6 7 8 9 10 ...
  $ STARS             : Factor w/ 5 levels "1","2","3","4",..: 4 5 4 5 4 4 3 4 2 1 ...
@@ -1331,7 +1608,7 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 
 
 
-[1] "Θέμα 1γ"
+[1] "Question 1c"
 ---------------------------------------
      UNIQUE VALUES  TURNOVER2023 
 ---------------------------------------
@@ -1407,7 +1684,7 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 
 
 
-[1] "Θέμα 1δ"
+[1] "Question 1d"
             MONTHS            ARR0523            ARR0823            ARR1023 
                  8                  9                 10                 11 
             OR0523             OR0823             OR1023       FOREIGNSPCNT 
@@ -1441,34 +1718,54 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
  $ DIRECTEMPLCOST23  : num  800000 1000000 190500 825000 5 ...
  $ INDIRECTEMPLCOST23: num  200000 250000 75000 227500 1 ...
  $ REGION_TWO        : Factor w/ 2 levels "ΗΠΕΙΡΩΤΙΚΗ","ΝΗΣΙΩΤΙΚΗ": 1 2 2 1 2 1 2 2 1 2 ...
-  aa STARS       REGION ROOMS BEDS OPERATION CHAIN MONTHS ARR0523 ARR0823
-1  1     4       ATTIKI    98  139 YEARROUND    NO     12     207     182
-2  2     5        CRETE   199  404  SEASONAL   YES      6     102     200
-3  3     4 SOUTH AEGEAN    25   43  SEASONAL    NO      7     269     334
-4  4     5       ATTIKI    39   77 YEARROUND    NO     12     278     294
-5  5     4 SOUTH AEGEAN    31   49  SEASONAL    NO      4       0     100
-6  6     4       ATTIKI    38   71 YEARROUND    NO     12     279     254
-  ARR1023 OR0523 OR0823 OR1023 TURNOVER2023 FOREIGNSPCNT BOOKINGOTA
-1     186     93     95     94      6000000           99        YES
-2     110     70     98     68      4800000           95        YES
-3     205     80     88     80      1200000           90        YES
-4     261     83     79     80      2760000           90        YES
-5       0      0     75      0       120000           90        YES
-6     256     90     88     90      2800000           90        YES
-  BOOKINGOTAPCNT HOTELEMPLOYEES01 EMPLOYEES0523 EMPLOYEES0823 DIRECTEMPLCOST23
-1             68                1          49.0            50           800000
-2             12                1         100.0           110          1000000
-3             70                1          16.0            16           190500
-4             50                1          23.0            23           825000
-5             20                1          18.5             1                5
-6             35                2          18.5            21           190500
-  INDIRECTEMPLCOST23 REGION_TWO
-1             200000 ΗΠΕΙΡΩΤΙΚΗ
-2             250000  ΝΗΣΙΩΤΙΚΗ
-3              75000  ΝΗΣΙΩΤΙΚΗ
-4             227500 ΗΠΕΙΡΩΤΙΚΗ
-5                  1  ΝΗΣΙΩΤΙΚΗ
-6              75000 ΗΠΕΙΡΩΤΙΚΗ
+       aa        STARS                 REGION        ROOMS       
+ Min.   :  1.0   1: 54   SOUTH AEGEAN     :140   Min.   :  2.00  
+ 1st Qu.:186.8   2:194   CRETE            :106   1st Qu.: 18.00  
+ Median :372.5   3:255   CENTRAL MACEDONIA: 86   Median : 29.00  
+ Mean   :372.5   4:155   IONIAN ISLANDS   : 84   Mean   : 57.53  
+ 3rd Qu.:558.2   5: 86   ATTIKI           : 69   3rd Qu.: 60.00  
+ Max.   :744.0           PELOPONNESE      : 48   Max.   :710.00  
+                         (Other)          :211                   
+      BEDS             OPERATION   CHAIN         MONTHS          ARR0523      
+ Min.   :   4.00   SEASONAL :494   NO :664   Min.   : 1.000   Min.   :  0.00  
+ 1st Qu.:  35.75   YEARROUND:250   YES: 80   1st Qu.: 6.000   1st Qu.: 50.00  
+ Median :  59.50                             Median : 6.000   Median : 65.00  
+ Mean   : 115.18                             Mean   : 7.612   Mean   : 84.51  
+ 3rd Qu.: 114.25                             3rd Qu.:12.000   3rd Qu.:103.77  
+ Max.   :1483.00                             Max.   :12.000   Max.   :650.00  
+                                                                              
+    ARR0823         ARR1023           OR0523           OR0823      
+ Min.   :  0.0   Min.   :  0.00   Min.   :  0.00   Min.   :  0.00  
+ 1st Qu.: 70.0   1st Qu.: 50.00   1st Qu.: 31.75   1st Qu.: 85.00  
+ Median : 93.5   Median : 63.00   Median : 48.81   Median : 91.00  
+ Mean   :128.3   Mean   : 81.36   Mean   : 51.22   Mean   : 87.04  
+ 3rd Qu.:140.0   3rd Qu.:100.00   3rd Qu.: 70.00   3rd Qu.: 96.00  
+ Max.   :900.0   Max.   :502.00   Max.   :100.00   Max.   :100.00  
+                                                                   
+     OR1023        TURNOVER2023        FOREIGNSPCNT    BOOKINGOTA
+ Min.   :  0.00   Min.   :        0   Min.   :  0.00   YES:582   
+ 1st Qu.: 30.00   1st Qu.:   100000   1st Qu.: 60.00   NAs:162   
+ Median : 45.00   Median :   292449   Median : 80.31             
+ Mean   : 47.88   Mean   :  1429852   Mean   : 73.36             
+ 3rd Qu.: 70.00   3rd Qu.:  1000000   3rd Qu.: 95.00             
+ Max.   :100.00   Max.   :100000000   Max.   :100.00             
+                                                                 
+ BOOKINGOTAPCNT   HOTELEMPLOYEES01 EMPLOYEES0523    EMPLOYEES0823   
+ Min.   :  0.00   1:631            Min.   :  0.00   Min.   :  0.00  
+ 1st Qu.: 20.00   2:113            1st Qu.:  3.00   1st Qu.:  4.00  
+ Median : 30.00                    Median :  6.00   Median :  9.00  
+ Mean   : 36.31                    Mean   : 21.68   Mean   : 26.41  
+ 3rd Qu.: 50.00                    3rd Qu.: 18.50   3rd Qu.: 21.00  
+ Max.   :100.00                    Max.   :522.00   Max.   :574.00  
+                                                                    
+ DIRECTEMPLCOST23  INDIRECTEMPLCOST23      REGION_TWO 
+ Min.   :      0   Min.   :      0    ΗΠΕΙΡΩΤΙΚΗ:387  
+ 1st Qu.:  16000   1st Qu.:   6659    ΝΗΣΙΩΤΙΚΗ :357  
+ Median :  50000   Median :  20000                    
+ Mean   : 255167   Mean   :  78270                    
+ 3rd Qu.: 190500   3rd Qu.:  75000                    
+ Max.   :9181209   Max.   :2500000                    
+                                                      
 ---------------------------------------
     SUMMARY  aa 
 ---------------------------------------
@@ -1608,8 +1905,8 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
     SUMMARY  BOOKINGOTA 
 ---------------------------------------
- YES NA's 
- 582  162 
+YES NAs 
+582 162 
 
 
 
@@ -2183,26 +2480,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  aa 
 ---------------------------------------
-[1] "Ελάχιστο:  1"
-[1] "1o Ποσοστημόριο:  186.5"
-[1] "Διάμεσος:  372.5"
-[1] "3ο Ποσοστημόριο:  558.5"
-[1] "Μέγιστο:  744"
+[1] "Minimum:  1"
+[1] "1st quartile:  186.5"
+[1] "Median:  372.5"
+[1] "3rd quartile:  558.5"
+[1] "Maximum:  744"
 
 
-[1] "Μέσος όρος:  372.5"
+[1] "Mean:  372.5"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  214.918589237879"
+[1] "Sample standard deviation:  214.918589237879"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  214.629720166322"
+[1] "Population standard deviation:  214.629720166322"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.577027194284822"
+[1] "Sample coefficient of variation:  0.577027194284822"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.576962655672157"
+[1] "Population coefficient of variation:  0.576962655672157"
+
+
+[1] "Mean absolute deviation from the mean:  186"
+
+
+[1] "Median absolute deviation:  275.7636"
+
+
+[1] "Geometric mean:  275.261042750258"
+
+
+[1] "Kurtosis:  -1.20483978197813"
+
+
+[1] "Skewness:  0"
+
+
+[1] "Gini coefficient:  0.333333333333333"
 
 
 
@@ -2212,26 +2527,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  ROOMS 
 ---------------------------------------
-[1] "Ελάχιστο:  2"
-[1] "1o Ποσοστημόριο:  18"
-[1] "Διάμεσος:  29"
-[1] "3ο Ποσοστημόριο:  60"
-[1] "Μέγιστο:  710"
+[1] "Minimum:  2"
+[1] "1st quartile:  18"
+[1] "Median:  29"
+[1] "3rd quartile:  60"
+[1] "Maximum:  710"
 
 
-[1] "Μέσος όρος:  57.5349462365591"
+[1] "Mean:  57.5349462365591"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  79.2373225561364"
+[1] "Sample standard deviation:  79.2373225561364"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  79.1308207785072"
+[1] "Population standard deviation:  79.1308207785072"
 
 
-[1] "Δειγματική Μεταβλητότητα:  1.38025215985207"
+[1] "Sample coefficient of variation:  1.38025215985207"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  1.37720338227738"
+[1] "Population coefficient of variation:  1.37720338227738"
+
+
+[1] "Mean absolute deviation from the mean:  47.9091947045901"
+
+
+[1] "Median absolute deviation:  22.239"
+
+
+[1] "Geometric mean:  33.8692665322218"
+
+
+[1] "Kurtosis:  18.146347468582"
+
+
+[1] "Skewness:  3.68121973946594"
+
+
+[1] "Gini coefficient:  0.548925701853472"
 
 
 
@@ -2241,26 +2574,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  BEDS 
 ---------------------------------------
-[1] "Ελάχιστο:  4"
-[1] "1o Ποσοστημόριο:  35.5"
-[1] "Διάμεσος:  59.5"
-[1] "3ο Ποσοστημόριο:  114.5"
-[1] "Μέγιστο:  1483"
+[1] "Minimum:  4"
+[1] "1st quartile:  35.5"
+[1] "Median:  59.5"
+[1] "3rd quartile:  114.5"
+[1] "Maximum:  1483"
 
 
-[1] "Μέσος όρος:  115.180107526882"
+[1] "Mean:  115.180107526882"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  165.039111419805"
+[1] "Sample standard deviation:  165.039111419805"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  164.817284657144"
+[1] "Population standard deviation:  164.817284657144"
 
 
-[1] "Δειγματική Μεταβλητότητα:  1.4363519427259"
+[1] "Sample coefficient of variation:  1.4363519427259"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  1.43287860172631"
+[1] "Population coefficient of variation:  1.43287860172631"
+
+
+[1] "Mean absolute deviation from the mean:  97.3754841600185"
+
+
+[1] "Median absolute deviation:  46.7019"
+
+
+[1] "Geometric mean:  66.9150886396117"
+
+
+[1] "Kurtosis:  18.221550757992"
+
+
+[1] "Skewness:  3.74600255568372"
+
+
+[1] "Gini coefficient:  0.556806039430229"
 
 
 
@@ -2270,26 +2621,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  MONTHS 
 ---------------------------------------
-[1] "Ελάχιστο:  1"
-[1] "1o Ποσοστημόριο:  6"
-[1] "Διάμεσος:  6"
-[1] "3ο Ποσοστημόριο:  12"
-[1] "Μέγιστο:  12"
+[1] "Minimum:  1"
+[1] "1st quartile:  6"
+[1] "Median:  6"
+[1] "3rd quartile:  12"
+[1] "Maximum:  12"
 
 
-[1] "Μέσος όρος:  7.61155913978495"
+[1] "Mean:  7.61155913978495"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  2.98870475494733"
+[1] "Sample standard deviation:  2.98870475494733"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  2.98468767866379"
+[1] "Population standard deviation:  2.98468767866379"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.392603029929207"
+[1] "Sample coefficient of variation:  0.392603029929207"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.392653423570689"
+[1] "Population coefficient of variation:  0.392653423570689"
+
+
+[1] "Mean absolute deviation from the mean:  2.61722092149381"
+
+
+[1] "Median absolute deviation:  1.4826"
+
+
+[1] "Geometric mean:  7.03710026045753"
+
+
+[1] "Kurtosis:  -1.19797708672347"
+
+
+[1] "Skewness:  0.498468058368206"
+
+
+[1] "Gini coefficient:  0.212001400320229"
 
 
 
@@ -2299,26 +2668,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  ARR0523 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  50"
-[1] "Διάμεσος:  65"
-[1] "3ο Ποσοστημόριο:  103.77"
-[1] "Μέγιστο:  650"
+[1] "Minimum:  0"
+[1] "1st quartile:  50"
+[1] "Median:  65"
+[1] "3rd quartile:  103.77"
+[1] "Maximum:  650"
 
 
-[1] "Μέσος όρος:  84.5057258064516"
+[1] "Mean:  84.5057258064516"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  63.9287402958299"
+[1] "Sample standard deviation:  63.9287402958299"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  63.8428145696258"
+[1] "Population standard deviation:  63.8428145696258"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.756829932112581"
+[1] "Sample coefficient of variation:  0.756829932112581"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.756501878254375"
+[1] "Population coefficient of variation:  0.756501878254375"
+
+
+[1] "Mean absolute deviation from the mean:  42.0657368626431"
+
+
+[1] "Median absolute deviation:  30.3933"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  15.7405187005231"
+
+
+[1] "Skewness:  3.15449485202505"
+
+
+[1] "Gini coefficient:  0.341161447857646"
 
 
 
@@ -2328,26 +2715,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  ARR0823 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  70"
-[1] "Διάμεσος:  93.5"
-[1] "3ο Ποσοστημόριο:  140"
-[1] "Μέγιστο:  900"
+[1] "Minimum:  0"
+[1] "1st quartile:  70"
+[1] "Median:  93.5"
+[1] "3rd quartile:  140"
+[1] "Maximum:  900"
 
 
-[1] "Μέσος όρος:  128.259865591398"
+[1] "Mean:  128.259865591398"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  100.254812777455"
+[1] "Sample standard deviation:  100.254812777455"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  100.120061685012"
+[1] "Population standard deviation:  100.120061685012"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.782033417763194"
+[1] "Sample coefficient of variation:  0.782033417763194"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.781653811308676"
+[1] "Population coefficient of variation:  0.781653811308676"
+
+
+[1] "Mean absolute deviation from the mean:  65.6118089519019"
+
+
+[1] "Median absolute deviation:  48.9258"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  13.4423702503433"
+
+
+[1] "Skewness:  3.02191971045887"
+
+
+[1] "Gini coefficient:  0.350403209854069"
 
 
 
@@ -2357,26 +2762,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  ARR1023 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  50"
-[1] "Διάμεσος:  63"
-[1] "3ο Ποσοστημόριο:  100"
-[1] "Μέγιστο:  502"
+[1] "Minimum:  0"
+[1] "1st quartile:  50"
+[1] "Median:  63"
+[1] "3rd quartile:  100"
+[1] "Maximum:  502"
 
 
-[1] "Μέσος όρος:  81.3562096774194"
+[1] "Mean:  81.3562096774194"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  58.1160627614262"
+[1] "Sample standard deviation:  58.1160627614262"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  58.0379497738436"
+[1] "Population standard deviation:  58.0379497738436"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.714591065820585"
+[1] "Sample coefficient of variation:  0.714591065820585"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.71434083509862"
+[1] "Population coefficient of variation:  0.71434083509862"
+
+
+[1] "Mean absolute deviation from the mean:  39.7553772112383"
+
+
+[1] "Median absolute deviation:  34.0998"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  10.9865873254679"
+
+
+[1] "Skewness:  2.60469510454734"
+
+
+[1] "Gini coefficient:  0.33777986936467"
 
 
 
@@ -2386,26 +2809,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  OR0523 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  31.5"
-[1] "Διάμεσος:  48.815"
-[1] "3ο Ποσοστημόριο:  70"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  31.5"
+[1] "Median:  48.815"
+[1] "3rd quartile:  70"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  51.2202419354839"
+[1] "Mean:  51.2202419354839"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  25.2966445717631"
+[1] "Sample standard deviation:  25.2966445717631"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  25.2626437054032"
+[1] "Population standard deviation:  25.2626437054032"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.493876019902773"
+[1] "Sample coefficient of variation:  0.493876019902773"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.493879833750615"
+[1] "Population coefficient of variation:  0.493879833750615"
+
+
+[1] "Mean absolute deviation from the mean:  20.9358298647242"
+
+
+[1] "Median absolute deviation:  28.710549"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -0.814399613676526"
+
+
+[1] "Skewness:  -0.167120114465016"
+
+
+[1] "Gini coefficient:  0.282704690506372"
 
 
 
@@ -2415,26 +2856,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  OR0823 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  85"
-[1] "Διάμεσος:  91"
-[1] "3ο Ποσοστημόριο:  96"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  85"
+[1] "Median:  91"
+[1] "3rd quartile:  96"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  87.0440322580645"
+[1] "Mean:  87.0440322580645"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  16.5198573077577"
+[1] "Sample standard deviation:  16.5198573077577"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  16.4976531984731"
+[1] "Population standard deviation:  16.4976531984731"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.18973286414273"
+[1] "Sample coefficient of variation:  0.18973286414273"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.189787362547501"
+[1] "Population coefficient of variation:  0.189787362547501"
+
+
+[1] "Mean absolute deviation from the mean:  10.7504318418314"
+
+
+[1] "Median absolute deviation:  7.413"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  7.36233868204506"
+
+
+[1] "Skewness:  -2.57600627610196"
+
+
+[1] "Gini coefficient:  0.0844203883039132"
 
 
 
@@ -2444,26 +2903,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  OR1023 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  30"
-[1] "Διάμεσος:  45"
-[1] "3ο Ποσοστημόριο:  70"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  30"
+[1] "Median:  45"
+[1] "3rd quartile:  70"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  47.8777688172043"
+[1] "Mean:  47.8777688172043"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  26.5695419560194"
+[1] "Sample standard deviation:  26.5695419560194"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  26.5338302060785"
+[1] "Population standard deviation:  26.5338302060785"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.554988769658112"
+[1] "Sample coefficient of variation:  0.554988769658112"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.55494528279839"
+[1] "Population coefficient of variation:  0.55494528279839"
+
+
+[1] "Mean absolute deviation from the mean:  22.4817617643658"
+
+
+[1] "Median absolute deviation:  33.72915"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -0.960790282263641"
+
+
+[1] "Skewness:  -0.0487924485561034"
+
+
+[1] "Gini coefficient:  0.318879294793518"
 
 
 
@@ -2473,26 +2950,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  TURNOVER2023 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  1e+05"
-[1] "Διάμεσος:  292449"
-[1] "3ο Ποσοστημόριο:  1e+06"
-[1] "Μέγιστο:  1e+08"
+[1] "Minimum:  0"
+[1] "1st quartile:  1e+05"
+[1] "Median:  292449"
+[1] "3rd quartile:  1e+06"
+[1] "Maximum:  1e+08"
 
 
-[1] "Μέσος όρος:  1429852.46759409"
+[1] "Mean:  1429852.46759409"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  4705994.99052752"
+[1] "Sample standard deviation:  4705994.99052752"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  4699669.72844348"
+[1] "Population standard deviation:  4699669.72844348"
 
 
-[1] "Δειγματική Μεταβλητότητα:  3.33805970860211"
+[1] "Sample coefficient of variation:  3.33805970860211"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  3.2912451439455"
+[1] "Population coefficient of variation:  3.2912451439455"
+
+
+[1] "Mean absolute deviation from the mean:  1761592.77277969"
+
+
+[1] "Median absolute deviation:  344628.8874"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  262.902594301121"
+
+
+[1] "Skewness:  13.7445395595051"
+
+
+[1] "Gini coefficient:  0.772214085261088"
 
 
 
@@ -2502,26 +2997,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  FOREIGNSPCNT 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  60"
-[1] "Διάμεσος:  80.305"
-[1] "3ο Ποσοστημόριο:  95"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  60"
+[1] "Median:  80.305"
+[1] "3rd quartile:  95"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  73.3599529569892"
+[1] "Mean:  73.3599529569892"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  27.9460366895421"
+[1] "Sample standard deviation:  27.9460366895421"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  27.9084748122712"
+[1] "Population standard deviation:  27.9084748122712"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.380890508848032"
+[1] "Sample coefficient of variation:  0.380890508848032"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.38094403776304"
+[1] "Population coefficient of variation:  0.38094403776304"
+
+
+[1] "Mean absolute deviation from the mean:  22.1497829951439"
+
+
+[1] "Median absolute deviation:  21.786807"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  0.44826531066967"
+
+
+[1] "Skewness:  -1.25903883034537"
+
+
+[1] "Gini coefficient:  0.197358440332011"
 
 
 
@@ -2531,26 +3044,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  BOOKINGOTAPCNT 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  20"
-[1] "Διάμεσος:  30"
-[1] "3ο Ποσοστημόριο:  50"
-[1] "Μέγιστο:  100"
+[1] "Minimum:  0"
+[1] "1st quartile:  20"
+[1] "Median:  30"
+[1] "3rd quartile:  50"
+[1] "Maximum:  100"
 
 
-[1] "Μέσος όρος:  36.3065322580645"
+[1] "Mean:  36.3065322580645"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  22.8358354144462"
+[1] "Sample standard deviation:  22.8358354144462"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  22.8051420872762"
+[1] "Population standard deviation:  22.8051420872762"
 
 
-[1] "Δειγματική Μεταβλητότητα:  0.629096570806894"
+[1] "Sample coefficient of variation:  0.629096570806894"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  0.628973190062067"
+[1] "Population coefficient of variation:  0.628973190062067"
+
+
+[1] "Mean absolute deviation from the mean:  18.2141048820673"
+
+
+[1] "Median absolute deviation:  21.4977"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  -0.176542911741278"
+
+
+[1] "Skewness:  0.650580610082189"
+
+
+[1] "Gini coefficient:  0.351043819538982"
 
 
 
@@ -2560,26 +3091,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  EMPLOYEES0523 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  3"
-[1] "Διάμεσος:  6"
-[1] "3ο Ποσοστημόριο:  18.5"
-[1] "Μέγιστο:  522"
+[1] "Minimum:  0"
+[1] "1st quartile:  3"
+[1] "Median:  6"
+[1] "3rd quartile:  18.5"
+[1] "Maximum:  522"
 
 
-[1] "Μέσος όρος:  21.6834677419355"
+[1] "Mean:  21.6834677419355"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  44.6863332622131"
+[1] "Sample standard deviation:  44.6863332622131"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  44.626270986323"
+[1] "Population standard deviation:  44.626270986323"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.07192081434567"
+[1] "Sample coefficient of variation:  2.07192081434567"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.06084809837821"
+[1] "Population coefficient of variation:  2.06084809837821"
+
+
+[1] "Mean absolute deviation from the mean:  24.2453336368366"
+
+
+[1] "Median absolute deviation:  5.9304"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  32.9312907905098"
+
+
+[1] "Skewness:  4.83234038224612"
+
+
+[1] "Gini coefficient:  0.712012754404506"
 
 
 
@@ -2589,26 +3138,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  EMPLOYEES0823 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  4"
-[1] "Διάμεσος:  9"
-[1] "3ο Ποσοστημόριο:  21"
-[1] "Μέγιστο:  574"
+[1] "Minimum:  0"
+[1] "1st quartile:  4"
+[1] "Median:  9"
+[1] "3rd quartile:  21"
+[1] "Maximum:  574"
 
 
-[1] "Μέσος όρος:  26.4126344086022"
+[1] "Mean:  26.4126344086022"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  51.8200936052851"
+[1] "Sample standard deviation:  51.8200936052851"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  51.7504429418371"
+[1] "Population standard deviation:  51.7504429418371"
 
 
-[1] "Δειγματική Μεταβλητότητα:  1.97143550660179"
+[1] "Sample coefficient of variation:  1.97143550660179"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  1.96194339434798"
+[1] "Population coefficient of variation:  1.96194339434798"
+
+
+[1] "Mean absolute deviation from the mean:  28.4939660654411"
+
+
+[1] "Median absolute deviation:  10.3782"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  29.4579525073831"
+
+
+[1] "Skewness:  4.63277236048076"
+
+
+[1] "Gini coefficient:  0.688708474316938"
 
 
 
@@ -2618,26 +3185,44 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  DIRECTEMPLCOST23 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  16000"
-[1] "Διάμεσος:  50000"
-[1] "3ο Ποσοστημόριο:  190500"
-[1] "Μέγιστο:  9181209"
+[1] "Minimum:  0"
+[1] "1st quartile:  16000"
+[1] "Median:  50000"
+[1] "3rd quartile:  190500"
+[1] "Maximum:  9181209"
 
 
-[1] "Μέσος όρος:  255166.726169355"
+[1] "Mean:  255166.726169355"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  723019.043924007"
+[1] "Sample standard deviation:  723019.043924007"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  722047.244133786"
+[1] "Population standard deviation:  722047.244133786"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.86314298280042"
+[1] "Sample coefficient of variation:  2.86314298280042"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.83351616716725"
+[1] "Population coefficient of variation:  2.83351616716725"
+
+
+[1] "Mean absolute deviation from the mean:  322094.09921501"
+
+
+[1] "Median absolute deviation:  65975.7"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  62.3648649887704"
+
+
+[1] "Skewness:  6.97749316751097"
+
+
+[1] "Gini coefficient:  0.787113595463572"
 
 
 
@@ -2647,34 +3232,51 @@ Levels: ΗΠΕΙΡΩΤΙΚΗ ΝΗΣΙΩΤΙΚΗ
 ---------------------------------------
      Basic Statistics  INDIRECTEMPLCOST23 
 ---------------------------------------
-[1] "Ελάχιστο:  0"
-[1] "1o Ποσοστημόριο:  6658.94"
-[1] "Διάμεσος:  20000"
-[1] "3ο Ποσοστημόριο:  75000"
-[1] "Μέγιστο:  2500000"
+[1] "Minimum:  0"
+[1] "1st quartile:  6658.94"
+[1] "Median:  20000"
+[1] "3rd quartile:  75000"
+[1] "Maximum:  2500000"
 
 
-[1] "Μέσος όρος:  78270.3680376344"
+[1] "Mean:  78270.3680376344"
 
 
-[1] "Δειγματική Τυπική Απόκλιση:  200976.351243655"
+[1] "Sample standard deviation:  200976.351243655"
 
 
-[1] "Πληθυσμιακή Τυπική Απόκλιση:  200706.221739295"
+[1] "Population standard deviation:  200706.221739295"
 
 
-[1] "Δειγματική Μεταβλητότητα:  2.58961249927399"
+[1] "Sample coefficient of variation:  2.58961249927399"
 
 
-[1] "Πληθυσμιακή Μεταβλητότητα:  2.56771951228108"
+[1] "Population coefficient of variation:  2.56771951228108"
+
+
+[1] "Mean absolute deviation from the mean:  91589.4517009914"
+
+
+[1] "Median absolute deviation:  23721.6"
+
+
+[1] "Geometric mean:  0"
+
+
+[1] "Kurtosis:  59.8288220779509"
+
+
+[1] "Skewness:  6.7914004401668"
+
+
+[1] "Gini coefficient:  0.752622170520799"
 
 
 
 
 
 
-NULL
-[1] "Θέμα 2α"
+[1] "Question 2a"
 $ΗΠΕΙΡΩΤΙΚΗ
                     est    lwr.ci    upr.ci
 wald          0.5201613 0.4842626 0.5560600
@@ -2691,12 +3293,12 @@ agresti-coull 0.4798387 0.4441356 0.5157489
 jeffreys      0.4798387 0.4440766 0.5157574
 pratt         0.4798387 0.4445991 0.5164291
 
-[1] "Θέμα 2γ"
-[1] "Θέμα 3α"
+[1] "Question 2c"
+[1] "Question 3a"
 
 
 ---------------------------------------------------------------------------------------
-Μοντέλο Παλινδρόμησης forward βήμα
+Forward-stepwise regression model
 ---------------------------------------------------------------------------------------
 
 Call:
@@ -2727,7 +3329,7 @@ F-statistic: 82.84 on 5 and 738 DF,  p-value: < 2.2e-16
 
 
 ---------------------------------------------------------------------------------------
-Μοντέλο Παλινδρόμησης backward βήμα
+Backward-stepwise regression model
 ---------------------------------------------------------------------------------------
 
 Call:
@@ -2758,7 +3360,7 @@ F-statistic: 82.84 on 5 and 738 DF,  p-value: < 2.2e-16
 
 
 ---------------------------------------------------------------------------------------
-Μοντέλο Παλινδρόμησης reduced_model
+Reduced regression model
 ---------------------------------------------------------------------------------------
 
 Call:
@@ -2784,7 +3386,7 @@ F-statistic: 102.9 on 4 and 739 DF,  p-value: < 2.2e-16
 
 
 
-[1] "Θέμα 3β"
+[1] "Question 3b"
 
 	Durbin-Watson test
 
@@ -2795,7 +3397,7 @@ alternative hypothesis: true autocorrelation is greater than 0
 
 
 ---------------------------------------------------------------------------------------
-Μοντέλο Παλινδρόμησης Απουσία Πολυσυγγραμμικότητας
+Regression model without multicollinearity
 ---------------------------------------------------------------------------------------
         ROOMS       ARR1023        OR1023 EMPLOYEES0823 
      2.642569      1.384077      1.277884      2.934427 
@@ -2886,7 +3488,7 @@ reduced_model_log32  6 24822.399
 
 
 -------------------------------------------------
-    R squared διαφόρων μοντέλων παλινδρόμησης    
+    R-squared of various regression models    
 -------------------------------------------------
 
 
@@ -2927,7 +3529,7 @@ reduced_model_log32  6 24822.399
 
 
 --------------------------------------------------
-    ANOVA διαφόρων μοντέλων παλινδρόμησης         
+    ANOVA of various regression models         
 --------------------------------------------------
 
 
@@ -2998,11 +3600,11 @@ Model 16: log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) +
 14    739 1177.78  0    -48.44         
 15    739 1015.99  0    161.79         
 16    739 1031.63  0    -15.65         
-[1] "Θέμα 3γ"
+[1] "Question 3c"
 
 
 ---------------------------------------------------------------------------------------
-Μοντέλο Παλινδρόμησης reduced_model_log10
+Reduced regression model (log10)
 ---------------------------------------------------------------------------------------
 
 Call:
@@ -3030,13 +3632,13 @@ F-statistic: 290.9 on 4 and 739 DF,  p-value: < 2.2e-16
 
 
 
-[1] "Θέμα 4"
-[1] "Θέμα 4α"
+[1] "Question 4"
+[1] "Question 4a"
 ---------------------------------------------------------------------------------------
-Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Λειτουργία ξενοδοχείου
+Comparison of the average price of a double room in May by hotel operation
 ---------------------------------------------------------------------------------------
 --------------
-ARR0523 - OPERATION Πίνακας ANOVA
+ARR0523 - OPERATION ANOVA table
 --------------
 Call:
    aov(formula = DATA2$ARR0523 ~ DATA2$OPERATION, data = DATA2)
@@ -3049,7 +3651,7 @@ Deg. of Freedom               1       742
 Residual standard error: 63.92589
 Estimated effects may be unbalanced
 --------------
-ARR0523 - OPERATION shappiro test - Έλεγχος Κανονικότητας
+ARR0523 - OPERATION Shapiro test - Normality check
 --------------
 
 
@@ -3062,7 +3664,7 @@ W = 0.72877, p-value < 2.2e-16
 
 
 --------------
-ARR0523 - OPERATION Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων
+ARR0523 - OPERATION Levene test - Homogeneity of variances
 --------------
 
 
@@ -3107,14 +3709,14 @@ sample estimates:
 
 
 
-[1] "Θέμα 4β"
+[1] "Question 4b"
 --------------------------------------------------------------------------------
-Σύγκριση μέσης τιμή διάθεσης δίκλινου δωματίου τον Μάιο με Κατηγορία ξενοδοχείου
+Comparison of the average price of a double room in May by hotel category
 --------------------------------------------------------------------------------
 
 
 --------------
-ARR0523 - STARS Πίνακας ANOVA
+ARR0523 - STARS ANOVA table
 --------------
 Call:
    aov(formula = DATA2$ARR0523 ~ DATA2$STARS, data = DATA2)
@@ -3131,7 +3733,7 @@ Estimated effects may be unbalanced
 
 
 --------------
-ARR0523 - STARS shappiro test - Έλεγχος Κανονικότητας
+ARR0523 - STARS Shapiro test - Normality check
 --------------
 
 
@@ -3144,7 +3746,7 @@ W = 0.71544, p-value < 2.2e-16
 
 
 --------------
-ARR0523 - STARS Levene Test - Έλεγχος Ομοιογένειας Διακυμάνσεων
+ARR0523 - STARS Levene test - Homogeneity of variances
 --------------
 
 

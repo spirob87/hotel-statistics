@@ -47,4 +47,8 @@ Thumbs.db
 *.flv
 *.mov
 *.wmv
-
+.vscode
+*.rds
+test_data/*.xlsx
+test_data/*.xls
+test_data/*.csv

@@ -1,0 +1,369 @@
+required_packages <- c(
+	"jsonlite", "xlsx", "DescTools", "car", "lmtest"
+)
+missing_packages <- required_packages[
+	!vapply(required_packages, requireNamespace, logical(1), quietly = TRUE)
+]
+if (length(missing_packages) > 0) {
+	stop(
+		"Install the required R packages before starting the API: ",
+		paste(missing_packages, collapse = ", "),
+		call. = FALSE
+	)
+}
+
+default_col_classes <- c(
+	"numeric", "character", "character", "numeric", "numeric", "character",
+	"character", "numeric", "numeric", "numeric", "numeric", "numeric",
+	"numeric", "numeric", "numeric", "numeric", "character", "numeric",
+	"numeric", "numeric", "numeric", "numeric", "numeric"
+)
+default_factor_columns <- c(
+	"STARS", "REGION", "OPERATION", "CHAIN", "HOTELEMPLOYEES01", "BOOKINGOTA"
+)
+supported_col_classes <- c(
+	"numeric", "character", "integer", "logical", "Date", "POSIXct"
+)
+max_excel_bytes <- 50 * 1024^2
+
+project_dir <- Sys.getenv("DATA_STATS_PROJECT_DIR", unset = "")
+if (!nzchar(project_dir)) {
+	source_paths <- vapply(sys.frames(), function(frame) {
+		if (is.null(frame$ofile)) "" else frame$ofile
+	}, character(1))
+	source_paths <- source_paths[grepl("(^|[\\\\/])UI\\.r$", source_paths)]
+	project_dir <- if (length(source_paths) > 0L) {
+		dirname(normalizePath(tail(source_paths, 1L)))
+	} else {
+		getwd()
+	}
+}
+analysis_script <- file.path(project_dir, "basic_hotel_statistics_english.r")
+if (!file.exists(analysis_script)) {
+	stop("basic_hotel_statistics_english.r was not found beside UI.r.", call. = FALSE)
+}
+
+query_value <- function(request, name, default) {
+	value <- request$argsQuery[[name]]
+	if (is.null(value) || length(value) != 1L || is.na(value) || !nzchar(value)) {
+		return(default)
+	}
+	as.character(value)
+}
+
+parse_positive_number <- function(request, name, default, integer = FALSE) {
+	value <- query_value(request, name, as.character(default))
+	parsed <- suppressWarnings(as.numeric(value))
+	if (length(parsed) != 1L || is.na(parsed) || !is.finite(parsed) ||
+		parsed <= 0 || (integer &&
+			(parsed != floor(parsed) || parsed > .Machine$integer.max))) {
+		stop(sprintf(
+			"Query parameter '%s' must be a positive %s.",
+			name,
+			if (integer) "integer" else "number"
+		), call. = FALSE)
+	}
+	if (integer) as.integer(parsed) else parsed
+}
+
+parse_string_array <- function(request, name, default, allow_empty = FALSE) {
+	value <- query_value(request, name, NULL)
+	if (is.null(value)) {
+		return(default)
+	}
+	values <- tryCatch(
+		jsonlite::fromJSON(value, simplifyVector = FALSE),
+		error = function(error) NULL
+	)
+	valid_values <- is.list(values) && is.null(names(values)) &&
+		(allow_empty || length(values) > 0L) &&
+		all(vapply(values, function(item) {
+			is.character(item) && length(item) == 1L &&
+				!is.na(item) && nzchar(item)
+		}, logical(1)))
+	if (!valid_values) {
+		stop(sprintf(
+			"Query parameter '%s' must be a %sJSON array of non-empty strings.",
+			name,
+			if (allow_empty) "" else "non-empty "
+		), call. = FALSE)
+	}
+	if (length(values) == 0L) {
+		return(character())
+	}
+	unlist(values, use.names = FALSE)
+}
+
+parse_col_classes <- function(request) {
+	classes <- parse_string_array(request, "colClasses", default_col_classes)
+	if (any(!classes %in% supported_col_classes)) {
+		stop(sprintf(
+			"Each colClasses entry must be one of: %s.",
+			paste(supported_col_classes, collapse = ", ")
+		), call. = FALSE)
+	}
+	classes
+}
+
+parse_factor_columns <- function(request) {
+	columns <- parse_string_array(
+		request, "factor_columns", default_factor_columns, allow_empty = TRUE
+	)
+	if (anyDuplicated(columns)) {
+		stop("'factor_columns' must not contain duplicate column names.", call. = FALSE)
+	}
+	columns
+}
+
+log_analysis_output <- function(path) {
+	connection <- file(path, open = "rt")
+	on.exit(close(connection), add = TRUE)
+
+	repeat {
+		line <- readLines(connection, n = 1L, warn = FALSE)
+		if (length(line) == 0L) {
+			break
+		}
+		cat(
+			"[", format(Sys.time(), "%Y-%m-%d %H:%M:%S"), "] ",
+			line, "\n", sep = ""
+		)
+	}
+}
+
+escape_html <- function(text) {
+	text <- gsub("&", "&amp;", text, fixed = TRUE)
+	text <- gsub("<", "&lt;", text, fixed = TRUE)
+	text <- gsub(">", "&gt;", text, fixed = TRUE)
+	text <- gsub("\"", "&quot;", text, fixed = TRUE)
+	gsub("'", "&#39;", text, fixed = TRUE)
+}
+
+build_analysis_report <- function(analysis_path, clean_path, report_path, plots_dir) {
+	input <- file(analysis_path, open = "rt", encoding = "UTF-8")
+	clean <- file(clean_path, open = "wt", encoding = "UTF-8")
+	report <- file(report_path, open = "wt", encoding = "UTF-8")
+	on.exit({
+		close(input)
+		close(clean)
+		close(report)
+	}, add = TRUE)
+
+	writeLines(c(
+		"<!doctype html>",
+		"<html lang=\"en\">",
+		"<head>",
+		"<meta charset=\"utf-8\">",
+		"<title>Statistical analysis report</title>",
+		"<style>body{font-family:Arial,sans-serif;margin:2rem}pre{white-space:pre-wrap;font-family:Consolas,monospace}figure{margin:2rem 0}img{max-width:100%;height:auto}figcaption{color:#555}</style>",
+		"</head>",
+		"<body>",
+		"<h1>Statistical analysis report</h1>"
+	), report)
+
+	in_pre <- FALSE
+	repeat {
+		line <- readLines(input, n = 1L, warn = FALSE)
+		if (length(line) == 0L) {
+			break
+		}
+
+		marker <- regmatches(
+			line,
+			regexec("^\\[\\[ANALYSIS_PLOT:([0-9]{3})\\]\\]$", line)
+		)[[1]]
+		if (length(marker) > 0L) {
+			if (in_pre) {
+				writeLines("</pre>", report)
+				in_pre <- FALSE
+			}
+			plot_number <- marker[[2]]
+			plot_name <- paste0("plot-", plot_number, ".png")
+			if (!file.exists(file.path(plots_dir, plot_name))) {
+				stop("A plot referenced by the analysis transcript is missing: ", plot_name, call. = FALSE)
+			}
+			writeLines(c(
+				"<figure>",
+				sprintf("<img src=\"%s\" alt=\"Analysis figure %s\">", plot_name, plot_number),
+				sprintf("<figcaption>Figure %s</figcaption>", plot_number),
+				"</figure>"
+			), report)
+		} else {
+			writeLines(line, clean)
+			if (!in_pre) {
+				writeLines("<pre>", report)
+				in_pre <- TRUE
+			}
+			writeLines(escape_html(line), report)
+		}
+	}
+
+	if (in_pre) {
+		writeLines("</pre>", report)
+	}
+	writeLines(c("</body>", "</html>"), report)
+}
+
+run_analysis <- function(excel_bytes, parameters) {
+	working_dir <- tempfile("data-analysis-")
+	if (!dir.create(working_dir)) {
+		stop("Could not create a temporary analysis directory.", call. = FALSE)
+	}
+	on.exit(unlink(working_dir, recursive = TRUE), add = TRUE)
+
+	plots_dir <- file.path(working_dir, "plots")
+	if (!dir.create(plots_dir)) {
+		stop("Could not create the plot directory.", call. = FALSE)
+	}
+	xlsx_path <- file.path(working_dir, "input.xlsx")
+	output_path <- file.path(working_dir, "analysis.txt")
+	clean_output_path <- file.path(working_dir, "analysis-clean.txt")
+	report_path <- file.path(working_dir, "analysis-report.html")
+	zip_path <- file.path(working_dir, "analysis-results.zip")
+	writeBin(excel_bytes, xlsx_path)
+
+	plot_number <- 0L
+	plot_devices <- integer()
+	open_plot <- function(...) {
+		plot_number <<- plot_number + 1L
+		plot_path <- file.path(plots_dir, sprintf("plot-%03d.png", plot_number))
+		cat(sprintf("\n[[ANALYSIS_PLOT:%03d]]\n", plot_number))
+		grDevices::png(filename = plot_path, width = 1600, height = 1000, res = 144)
+		plot_devices <<- c(plot_devices, grDevices::dev.cur())
+		invisible(grDevices::dev.cur())
+	}
+	close_plot_devices <- function() {
+		open_devices <- grDevices::dev.list()
+		for (device in rev(plot_devices)) {
+			if (!is.null(open_devices) && device %in% open_devices) {
+				grDevices::dev.off(device)
+			}
+		}
+		plot_devices <<- integer()
+	}
+
+	sink_depth <- sink.number()
+	on.exit({
+		while (sink.number() > sink_depth) {
+			sink()
+		}
+		close_plot_devices()
+		unlink(working_dir, recursive = TRUE)
+	}, add = FALSE)
+
+	analysis_env <- new.env(parent = globalenv())
+	analysis_env$analysis_config <- c(parameters, list(
+		xlsx_path = xlsx_path,
+		output_path = output_path,
+		split_output = FALSE,
+		open_plot = open_plot
+	))
+	source(analysis_script, local = analysis_env)
+	close_plot_devices()
+	build_analysis_report(
+		output_path, clean_output_path, report_path, plots_dir
+	)
+	if (!file.copy(clean_output_path, output_path, overwrite = TRUE)) {
+		stop("Could not remove plot markers from analysis.txt.", call. = FALSE)
+	}
+	unlink(clean_output_path)
+	log_analysis_output(output_path)
+
+	# The analysis script saves these backups in the user's home directory.
+	rds_files <- c("DATA1.rds", "DATA2.rds")
+	rds_source_paths <- file.path(path.expand("~"), rds_files)
+	missing_rds_files <- rds_files[!file.exists(rds_source_paths)]
+	if (length(missing_rds_files) > 0L) {
+		stop(
+			"Expected RDS output files were not created: ",
+			paste(missing_rds_files, collapse = ", "),
+			call. = FALSE
+		)
+	}
+	if (!all(file.copy(
+		rds_source_paths,
+		file.path(working_dir, rds_files),
+		overwrite = TRUE
+	))) {
+		stop("Could not copy the RDS output files into the result archive.", call. = FALSE)
+	}
+
+	plot_files <- sort(list.files(
+		plots_dir, pattern = "\\.png$", full.names = TRUE
+	))
+	archive_files <- c(
+		"analysis.txt",
+		"analysis-report.html",
+		rds_files,
+		paste0("plots/", basename(plot_files))
+	)
+	zip::zip(
+		zip_path,
+		archive_files,
+		root = working_dir,
+		mode = "cherry-pick",
+		include_directories = FALSE
+	)
+	zip_size <- file.info(zip_path)$size
+	readBin(zip_path, what = "raw", n = as.integer(zip_size))
+}
+
+uploaded_excel_bytes <- function(request) {
+	content_type <- request$HTTP_CONTENT_TYPE
+	if (is.null(content_type)) {
+		content_type <- ""
+	}
+
+	if (grepl("^multipart/", content_type, ignore.case = TRUE)) {
+		part <- request$body[["xlsx"]]
+		if (!is.list(part) || !is.raw(part$value)) {
+			stop("Multipart requests must include an XLSX file field named 'xlsx'.", call. = FALSE)
+		}
+		return(part$value)
+	}
+
+	request$bodyRaw
+}
+
+#* API health check
+#* @get /health
+function() {
+	list(status = "ok")
+}
+
+#* Run the statistical analysis on an uploaded XLSX workbook.
+#* @param a Positive replacement value used by the log-transformed models.
+#* @param num_of_buckets Positive integer number of histogram buckets.
+#* @param colClasses URL-encoded JSON array with one R type per Excel column.
+#* @param factor_columns URL-encoded JSON array of column names to convert to factors.
+#* @param num_rows Number of plot rows per figure.
+#* @param num_cols Number of plot columns per figure.
+#* @param xlsx:file* XLSX workbook to analyze.
+#* @parser multi
+#* @parser octet
+#* @serializer octet
+#* @post /analyze
+function(req, res, xlsx = NULL) {
+	excel_bytes <- uploaded_excel_bytes(req)
+	if (!is.raw(excel_bytes) || length(excel_bytes) < 4L ||
+		length(excel_bytes) > max_excel_bytes ||
+		!identical(excel_bytes[1:2], as.raw(c(0x50, 0x4b)))) {
+		stop(
+			"Request body must be an XLSX workbook no larger than 50 MiB.",
+			call. = FALSE
+		)
+	}
+
+	parameters <- list(
+		a = parse_positive_number(req, "a", 1.00001),
+		num_of_buckets = parse_positive_number(
+			req, "num_of_buckets", 10, integer = TRUE
+		),
+		colClasses = parse_col_classes(req),
+		factor_columns = parse_factor_columns(req),
+		num_rows = parse_positive_number(req, "num_rows", 2, integer = TRUE),
+		num_cols = parse_positive_number(req, "num_cols", 3, integer = TRUE)
+	)
+	result <- run_analysis(excel_bytes, parameters)
+	plumber::as_attachment(result, "analysis-results.zip")
+}
