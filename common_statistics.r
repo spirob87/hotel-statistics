@@ -381,3 +381,174 @@ replace_missing_values_with_group_medians = function(dataframe, independent_colu
 
 	independent_values
 }
+
+print_all_statistics = function(data) {
+    # Describe the variables in each object and their types,
+    # and show brief samples of the data (the first rows)
+    # to get an idea of their values.
+    str(data)
+
+    # Brief samples of the data (the first rows)
+    # to get an idea of their values.
+    head(data)
+
+    # The summary() function automatically calculates the following descriptive statistics for the vector:
+    #  -> Min: the minimum value (the smallest element in the vector).
+    #  -> 1st Qu: the first quartile (25th percentile).
+    #  -> Median: the median (the middle value after sorting the vector).
+    #  -> 3rd Qu: the third quartile (75th percentile).
+    #  -> Max: the maximum value (the largest element in the vector).
+    print(summary(data))
+    print_all_summaries_per_column(data)
+
+    # Print the unique values that each DATA1 variable can take.
+    # In effect, this prints the domain of each DATA1 variable.
+    print_all_unique_values_per_column(data)
+}
+
+print_all_detailed_stats = function(data, all_stats, num_of_buckets, num_rows, num_cols, open_plot) {
+    # Initialize variables for the following with statement
+    all_stats = NULL
+
+    # Calculate various statistics for DATA2
+    all_stats = calculate_all_basic_stats(data)
+    print_statistics_for_all_columns(all_stats, names(data))
+
+    # Useful plots for each variable
+    useful_plots(data, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
+
+    return(all_stats)
+}
+
+replace_column_value_with_median = function(DATA2, columns, specific_column_name) {
+    counter = 1
+    unique_column_values = unique(DATA2[[specific_column_name]])
+    for(num in columns) {
+        column_name = names(columns)[counter]
+        # Apply only to numeric variables
+        if (class(DATA2[[column_name]]) == "numeric") {
+            for (unique_value in unique_column_values) {
+                print(DATA2[[specific_column_name]] == as.numeric(unique_value))
+                median_column_unique_value = median(DATA2[[column_name]][as.character(DATA2[[specific_column_name]]) == as.character(unique_value)], na.rm = TRUE)
+                DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & as.character(DATA2[[specific_column_name]]) == as.character(unique_value), median_column_unique_value, DATA2[[column_name]])
+                print("next")
+            }
+            # DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
+        }
+        counter = counter + 1
+    }
+
+    return(DATA2)
+}
+
+myLM = function(DATA2, variable_name, open_plot, conf_level = 0.05) {
+    # Keep only columns with more than one unique value
+    DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1)]
+    formula1 <- as.formula(paste(variable_name, " ~ ."))
+
+    # Initial full model (uses all variables)
+    full_model = lm(formula1, data = DATA2_filtered)
+
+    formula2 <- as.formula(paste(variable_name, " ~ 1"))
+
+    # Initial null model (uses only the intercept, b0)
+    null_model = lm(formula2, data = DATA2_filtered)
+
+    # Forward Stepwise Selection
+    forward_model = step(null_model,
+                         scope = list(lower = null_model, upper = full_model),
+                         direction = "forward",
+                         trace = FALSE) # Enable printing of steps
+
+    # Backward Stepwise Selection
+    backward_model = step(full_model,
+                          direction = "backward",
+                          trace = FALSE) # Enable printing of steps
+
+    # Check for significant variables (p-value < 0.05)
+    # Store the p-values
+    p_values = summary(backward_model)$coefficients[, 4] # 4th column: p-values
+
+    # Select variables with p-value <= 0.05
+    significant_vars = names(p_values[p_values <= conf_level])
+
+    # Rebuild the model using the significant variables
+    formula = as.formula(paste(paste(variable_name, " ~"), paste(significant_vars, collapse = " + ")))
+    reduced_model = lm(formula, data = DATA2_filtered)
+
+    # Display the results of the forward model
+    cat('\n')
+    cat('\n')
+    cat('---------------------------------------------------------------------------------------\n')
+    cat(paste('Forward-stepwise regression model\n'))
+    cat('---------------------------------------------------------------------------------------\n')
+    print(summary(forward_model))
+    cat('\n')
+    cat('\n')
+
+    # Display the results of the backward model
+    cat('\n')
+    cat('\n')
+    cat('---------------------------------------------------------------------------------------\n')
+    cat(paste('Backward-stepwise regression model\n'))
+    cat('---------------------------------------------------------------------------------------\n')
+    print(summary(backward_model))
+    cat('\n')
+    cat('\n')
+
+    # Summary of the final model
+    cat('\n')
+    cat('\n')
+    cat('---------------------------------------------------------------------------------------\n')
+    cat(paste('Reduced regression model\n'))
+    cat('---------------------------------------------------------------------------------------\n')
+    print(summary(reduced_model))
+    cat('\n')
+    cat('\n')
+
+
+
+    return(list(
+        DATA2_filtered = DATA2_filtered,
+        full_model = full_model,
+        null_model = null_model,
+        forward_model = forward_model,
+        backward_model = backward_model,
+        reduced_model = reduced_model,
+        significant_vars = significant_vars
+    ))
+}
+
+dar_watson_test = function(forward_model, backward_model, reduced_model, open_plot) {
+
+    # Final evaluation of the forward model
+    open_plot()
+    par(mfrow = c(2, 2)) # Diagnostic plots
+    plot(forward_model, main="forward_model")
+
+    # Final evaluation of the backward model
+    open_plot()
+    par(mfrow = c(2, 2)) # Diagnostic plots
+    plot(backward_model, main="backward_model")
+
+    # Final evaluation of reduced_model
+    open_plot()
+    par(mfrow = c(2, 2)) # Diagnostic plots
+    plot(reduced_model, main="reduced_model")
+
+    # Durbin-Watson test: residual independence
+    print(dwtest(reduced_model))
+
+}
+
+regression_without_multicollinearity = function(reduced_model) {
+    # No multicollinearity: independent variables should not be excessively correlated with one another.
+    cat('\n')
+    cat('\n')
+    cat('---------------------------------------------------------------------------------------\n')
+    cat(paste('Regression model without multicollinearity\n'))
+    cat('---------------------------------------------------------------------------------------\n')
+    print(vif(reduced_model))
+    cat('\n')
+    cat('\n')
+}

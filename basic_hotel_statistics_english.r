@@ -156,27 +156,8 @@ print("The file was imported successfully")
 
 print("Question 1a")
 # Question 1a
-# Describe the variables in each object and their types,
-# and show brief samples of the data (the first rows)
-# to get an idea of their values.
-str(DATA1)
 
-# Brief samples of the data (the first rows)
-# to get an idea of their values.
-head(DATA1)
-
-# The summary() function automatically calculates the following descriptive statistics for the vector:
-#  -> Min: the minimum value (the smallest element in the vector).
-#  -> 1st Qu: the first quartile (25th percentile).
-#  -> Median: the median (the middle value after sorting the vector).
-#  -> 3rd Qu: the third quartile (75th percentile).
-#  -> Max: the maximum value (the largest element in the vector).
-print(summary(DATA1))
-print_all_summaries_per_column(DATA1)
-
-# Print the unique values that each DATA1 variable can take.
-# In effect, this prints the domain of each DATA1 variable.
-print_all_unique_values_per_column(DATA1)
+print_all_statistics(DATA1)
 
 # Save datafrane in an RDS file for backup
 saveRDS(DATA1, "DATA1.rds")
@@ -184,15 +165,7 @@ saveRDS(DATA1, "DATA1.rds")
 # Create a deep copy of DATA1 in DATA2
 DATA2 = readRDS("DATA1.rds")
 
-# Initialize variables for the following with statement
-all_stats = NULL
-
-# Calculate various statistics for DATA2
-all_stats = calculate_all_basic_stats(DATA2)
-print_statistics_for_all_columns(all_stats, names(DATA2))
-
-# Useful plots for each variable
-useful_plots(DATA2, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
+all_stats = print_all_detailed_stats(DATA2, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
 
 
 
@@ -237,64 +210,11 @@ nas_per_column = colSums(is.na(DATA2))
 columns=which(nas_per_column >= 10)
 print(columns)
 
-# TODO
-replace_column_value_with_median = function(DATA2, columns, specific_column_name) {
-    counter = 1
-    unique_column_values = unique(DATA2[[specific_column_name]])
-    for(num in columns) {
-        column_name = names(columns)[counter]
-        # Apply only to numeric variables
-        if (class(DATA2[[column_name]]) == "numeric") {
-            for (unique_value in unique_column_values) {
-                print(DATA2[[specific_column_name]] == as.numeric(unique_value))
-                # Find the median of column_name for each group in the current loop iteration
-                # where the star rating is 1, 2, 3, 4, or 5.
-                # There are five medians in total, one for each column_name group
-                # with the corresponding star rating.
-                median_column_unique_value = median(DATA2[[column_name]][as.character(DATA2[[specific_column_name]]) == as.character(unique_value)], na.rm = TRUE)
-                DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & as.character(DATA2[[specific_column_name]]) == as.character(unique_value), median_column_unique_value, DATA2[[column_name]])
-                print("next")
-            }
-            # DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
-        }
-        counter = counter + 1
-    }
-}
-
-# print("something is happening here")
-# replace_column_value_with_median(DATA2, columns, "STARS", )
-# print("something is happening here")
-
-# TODO make following a function
-counter = 1
-for(num in columns) {
-	column_name = names(columns)[counter]
-	# Apply only to numeric variables
-	if (class(DATA2[[column_name]]) == "numeric") {
-		# Find the median of column_name for each group in the current loop iteration
-		# where the star rating is 1, 2, 3, 4, or 5.
-		# There are five medians in total, one for each column_name group
-		# with the corresponding star rating.
-		median_column_stars1 = median(DATA2[[column_name]][DATA2$STARS == 1], na.rm = TRUE)
-		median_column_stars2 = median(DATA2[[column_name]][DATA2$STARS == 2], na.rm = TRUE)
-		median_column_stars3 = median(DATA2[[column_name]][DATA2$STARS == 3], na.rm = TRUE)
-		median_column_stars4 = median(DATA2[[column_name]][DATA2$STARS == 4], na.rm = TRUE)
-		median_column_stars5 = median(DATA2[[column_name]][DATA2$STARS == 5], na.rm = TRUE)
-
-		# DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==1, median_column_stars1, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==2, median_column_stars2, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==3, median_column_stars3, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==4, median_column_stars4, DATA2[[column_name]])
-
-		DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & DATA2$STARS==5, median_column_stars5, DATA2[[column_name]])
-	}
-	counter = counter + 1
-}
+# Find the median of column_name for each group in the current loop iteration
+# where the star rating is 1, 2, 3, 4, or 5.
+# There are five medians in total, one for each column_name group
+# with the corresponding star rating.
+DATA2 = replace_column_value_with_median(DATA2, columns, "STARS")
 
 # Save datafrane in an RDS file for backup
 saveRDS(DATA2, "DATA2.rds")
@@ -305,24 +225,9 @@ DATA2 = readRDS("DATA2.rds")
 attach(DATA2)
 # with(DATA2, {
 
-str(DATA2)
-head(DATA2)
-print(summary(DATA2))
-print_all_summaries_per_column(DATA2)
+print_all_statistics(DATA2)
 
-# Print the unique values that each DATA2 variable can take.
-# In effect, this prints the domain of each DATA2 variable.
-print_all_unique_values_per_column(DATA2)
-
-# Initialize variables for the following with statement
-all_stats = NULL
-
-# Calculate various statistics for DATA2
-all_stats = calculate_all_basic_stats(DATA2)
-print_statistics_for_all_columns(all_stats, names(DATA2))
-
-# Useful plots for each variable
-useful_plots(DATA2, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
+all_stats = print_all_detailed_stats(DATA2, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
 
 print("Question 2a")
 # Question 2a
@@ -337,166 +242,83 @@ PlotQQ(which(DATA2$REGION_TWO == 'ΝΗΣΙΩΤΙΚΗ'), main = "Normality check 
 
 print("Question 3a")
 # Question 3a
-# Keep only columns with more than one unique value
-DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1)]
 
-# Initial full model (uses all variables)
-full_model = lm(TURNOVER2023 ~ ., data = DATA2_filtered)
-
-# Initial null model (uses only the intercept, b0)
-null_model = lm(TURNOVER2023 ~ 1, data = DATA2_filtered)
-
-# Forward Stepwise Selection
-forward_model = step(null_model,
-                     scope = list(lower = null_model, upper = full_model),
-                     direction = "forward",
-                     trace = FALSE) # Enable printing of steps
-
-# Backward Stepwise Selection
-backward_model = step(full_model,
-                      direction = "backward",
-                      trace = FALSE) # Enable printing of steps
-
-# Check for significant variables (p-value < 0.05)
-# Store the p-values
-p_values = summary(backward_model)$coefficients[, 4] # 4th column: p-values
-
-# Select variables with p-value <= 0.05
-significant_vars = names(p_values[p_values <= 0.05])
-
-# Rebuild the model using the significant variables
-formula = as.formula(paste("TURNOVER2023 ~", paste(significant_vars, collapse = " + ")))
-reduced_model = lm(formula, data = DATA2_filtered)
-
-# Display the results of the forward model
-cat('\n')
-cat('\n')
-cat('---------------------------------------------------------------------------------------\n')
-cat(paste('Forward-stepwise regression model\n'))
-cat('---------------------------------------------------------------------------------------\n')
-print(summary(forward_model))
-cat('\n')
-cat('\n')
-
-# Display the results of the backward model
-cat('\n')
-cat('\n')
-cat('---------------------------------------------------------------------------------------\n')
-cat(paste('Backward-stepwise regression model\n'))
-cat('---------------------------------------------------------------------------------------\n')
-print(summary(backward_model))
-cat('\n')
-cat('\n')
-
-# Summary of the final model
-cat('\n')
-cat('\n')
-cat('---------------------------------------------------------------------------------------\n')
-cat(paste('Reduced regression model\n'))
-cat('---------------------------------------------------------------------------------------\n')
-print(summary(reduced_model))
-cat('\n')
-cat('\n')
+result_lm = myLM(DATA2, "TURNOVER2023")
 
 print("Question 3b")
 # Question 3b
 
-# Final evaluation of the forward model
-open_plot()
-par(mfrow = c(2, 2)) # Diagnostic plots
-plot(forward_model, main="forward_model")
-
-# Final evaluation of the backward model
-open_plot()
-par(mfrow = c(2, 2)) # Diagnostic plots
-plot(backward_model, main="backward_model")
-
-# Final evaluation of reduced_model
-open_plot()
-par(mfrow = c(2, 2)) # Diagnostic plots
-plot(reduced_model, main="reduced_model")
-
-# Durbin-Watson test: residual independence
-print(dwtest(reduced_model))
-
-# No multicollinearity: independent variables should not be excessively correlated with one another.
-cat('\n')
-cat('\n')
-cat('---------------------------------------------------------------------------------------\n')
-cat(paste('Regression model without multicollinearity\n'))
-cat('---------------------------------------------------------------------------------------\n')
-print(vif(reduced_model))
-cat('\n')
-cat('\n')
+dar_watson_test(result_lm$forward_model, result_lm$backward_model, result_lm$reduced_model, open_plot)
+regression_without_multicollinearity(result_lm$reduced_model)
 
 # Improvement: consider all combinations of applying or not applying the log function
 # to each variable (dependent or independent).
 # With one dependent variable (TURNOVER2023) and four independent variables (significant_vars),
 # there are 2^5 = 32 combinations, resulting in the regression models below.
 # TODO with for loop
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, FALSE))
 reduced_model_log1 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, TRUE))
 reduced_model_log2 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, FALSE))
 reduced_model_log3 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, TRUE))
 reduced_model_log4 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, FALSE))
 reduced_model_log5 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, TRUE))
 reduced_model_log6 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, FALSE))
 reduced_model_log7 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, TRUE))
 reduced_model_log8 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, FALSE))
 reduced_model_log9 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, TRUE))
 reduced_model_log10 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, FALSE))
 reduced_model_log11 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, TRUE))
 reduced_model_log12 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, FALSE))
 reduced_model_log13 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, FALSE))
 reduced_model_log14 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, TRUE))
 reduced_model_log15 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, TRUE))
 reduced_model_log16 = lm(log(DATA2_filtered_new$TURNOVER2023) ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, FALSE))
 reduced_model_log17 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, FALSE, TRUE))
 reduced_model_log18 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, FALSE))
 reduced_model_log19 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, FALSE, TRUE, TRUE))
 reduced_model_log20 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, FALSE))
 reduced_model_log21 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, FALSE, TRUE))
 reduced_model_log22 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, FALSE))
 reduced_model_log23 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(FALSE, TRUE, TRUE, TRUE))
 reduced_model_log24 = lm(DATA2_filtered_new$TURNOVER2023 ~ DATA2_filtered_new$ROOMS + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, FALSE))
 reduced_model_log25 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, FALSE, TRUE))
 reduced_model_log26 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, FALSE))
 reduced_model_log27 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, FALSE, TRUE, TRUE))
 reduced_model_log28 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + DATA2_filtered_new$ARR1023 + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, FALSE))
 reduced_model_log29 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, FALSE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, FALSE))
 reduced_model_log30 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + DATA2_filtered_new$EMPLOYEES0823, data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, FALSE, TRUE))
 reduced_model_log31 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + DATA2_filtered_new$OR1023 + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
-DATA2_filtered_new = replace_zero_or_negative_values_with(DATA2_filtered, 'TURNOVER2023', significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, TRUE))
+DATA2_filtered_new = replace_zero_or_negative_values_with(result_lm$DATA2_filtered, 'TURNOVER2023', result_lm$significant_vars, a, apply_log_on_dependent=FALSE, apply_log_on_significant_vars = list(TRUE, TRUE, TRUE, TRUE))
 reduced_model_log32 = lm(DATA2_filtered_new$TURNOVER2023 ~ log(DATA2_filtered_new$ROOMS) + log(DATA2_filtered_new$ARR1023) + log(DATA2_filtered_new$OR1023) + log(DATA2_filtered_new$EMPLOYEES0823), data = DATA2_filtered_new)
 
 cat('\n')
