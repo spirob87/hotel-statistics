@@ -176,6 +176,180 @@ columns. The workflow is:
 6. **Compare May double-room rates (`ARR0523`).** It compares rates by
    operation type and hotel star rating using plots, tests, and diagnostics.
 
+## Reusable function manual
+
+The shared helpers are defined in `common_statistics.r` and sourced by the
+English analysis script. To call them from an R session, set the working
+directory to the project root and source the file:
+
+```r
+source("common_statistics.r")
+```
+
+The functions use base R plus `DescTools` for descriptive measures and
+binomial intervals, `car` for VIF, and `lmtest` for the Durbin-Watson test.
+`read_input()` additionally needs `tcltk` and an interactive desktop. The
+analysis script loads these packages before using the helpers. When calling
+the helpers directly, load the packages used by the functions you need:
+
+```r
+library(DescTools) # descriptive statistics and confidence intervals
+library(car)       # variance inflation factors
+library(lmtest)    # Durbin-Watson test
+```
+
+### Input and data inspection
+
+- **`read_input()`** — Opens a file picker, repeats until an `.xlsx` file is
+  selected, changes the working directory to that workbook's folder, and
+  returns the selected path. Use this for interactive runs; API or other
+  non-interactive callers should pass the workbook path directly instead.
+- **`convert_columns_to_factors(data, factor_columns)`** — Returns a copy of
+  `data` with the named columns converted to factors. `data` is the imported
+  data frame and `factor_columns` is a character vector of categorical column
+  names. It stops with a clear error if any requested name is absent. Convert
+  categories before summaries and regression so R does not treat category
+  labels as continuous measurements.
+- **`print_all_statistics(data)`** — Prints the data structure, first rows,
+  whole-frame summary, per-column summaries, and unique values. Pass the data
+  frame to inspect after import or preparation; this is a broad diagnostic
+  checkpoint, not a returned statistics object.
+- **`print_all_summaries_per_column(dataframe)`** — Prints base R
+  `summary()` output for each column. Use when you want a quick per-variable
+  scan without the additional structure and unique-value output.
+- **`print_all_unique_values_per_column(dataframe)`** — Prints the distinct
+  values in every column. Use it to validate category spelling, factor levels,
+  or unexpected codes.
+- **`print_variable_unique_values_and_summary(variable, variable_name)`** —
+  Prints unique values and a summary for one vector. `variable` is the column
+  or vector to inspect; `variable_name` is the display label. Use this after
+  creating a derived field or changing a particular measure.
+- **`delete_rds_files()`** — Removes every `.rds` file in the current working
+  directory and invisibly returns the paths it attempted to remove. This
+  helper is not called automatically by the analysis. It is destructive; run
+  it only in a dedicated directory containing disposable RDS files.
+
+### Descriptive statistics and plots
+
+- **`calculate_all_basic_stats(data)`** — Returns a named list of statistics
+  for numeric/integer columns: mean, five-number summary, sample and population
+  standard deviations, sample and population coefficients of variation,
+  mean/median absolute deviations, skewness, kurtosis, Gini coefficient, and
+  geometric mean. Missing observations are omitted per measure. The population
+  standard deviation treats the non-missing values as the full population.
+  Geometric means and Gini coefficients require non-negative values; negative
+  values do not have a meaningful geometric mean.
+- **`print_statistics_for_all_columns(all_stats, column_names)`** — Prints
+  available descriptive measures from the result of
+  `calculate_all_basic_stats()`. `column_names` selects what to display;
+  non-numeric columns are skipped because they have no numeric statistics.
+- **`do_specific_plot_for_every_column(data, column_names, plot_type,
+  all_stats, num_of_buckets, num_figs_row, num_figs_col,
+  new_plot_device = grDevices::dev.new)`** — Draws one plot type for selected
+  numeric columns, arranging them in a grid and opening a new device as needed.
+  `plot_type` is `"boxplot"` or `"hist_density"`; histogram plots use
+  `all_stats` for their range. Supply `new_plot_device` when plots must be
+  captured to files rather than opened in interactive windows.
+- **`useful_plots(data, all_stats, num_of_buckets, num_figs_row,
+  num_figs_col, new_plot_device = grDevices::dev.new)`** — Calls the plotting
+  helper twice to create both boxplots and histogram-density plots for the
+  numeric columns in `data`. `all_stats` should be from
+  `calculate_all_basic_stats()`.
+- **`print_all_detailed_stats(data, num_of_buckets, num_rows, num_cols,
+  open_plot = grDevices::dev.new)`** — Convenience workflow: calculates the
+  statistics, prints them, plots numeric distributions, and returns the
+  statistics list. Use `open_plot` to integrate with an API or report renderer
+  that supplies its own graphics device. There is no separate `all_stats`
+  input because this function computes it.
+
+### Proportions and missing-value preparation
+
+- **`calculate_cis_binom(data, column_name, conf_level = 0.95,
+  method_to_use = c("wald", "wilson", "agresti-coull", "jeffreys",
+  "pratt"))`** — Returns a named list of binomial confidence intervals, one
+  for each observed category in `data[[column_name]]`. Missing categories are
+  omitted from the denominator. Set `conf_level` to the desired confidence
+  level and `method_to_use` to one or more methods supported by
+  `DescTools::BinomCI()`. This is used to report uncertainty around region
+  shares rather than only point percentages.
+- **`calculate_group_medians(dataframe, independent_column,
+  dependent_column)`** — Calculates one median per non-missing group and
+  returns them in a named list. `independent_column` is the numeric measurement
+  and `dependent_column` defines the groups, for example turnover grouped by
+  hotel stars. Missing measurement values are ignored.
+- **`replace_missing_values_with_group_medians(dataframe,
+  independent_column, dependent_column, group_medians)`** — Returns the
+  measurement vector with missing values filled from matching group medians.
+  Pass the same columns and the list returned by `calculate_group_medians()`.
+  Existing values are unchanged; missing group labels or groups without a
+  usable median remain missing. Group-specific imputation preserves group
+  differences better than one overall median.
+- **`replace_column_value_with_median(DATA2, columns,
+  specific_column_name)`** — Returns a copied data frame with missing values
+  filled for selected numeric columns, using medians within
+  `specific_column_name` groups. `columns` can be column names or integer
+  positions. Non-numeric columns and values in rows without a group are left
+  unchanged. Use this when several sparse numeric fields need the same
+  grouping rule.
+- **`replace_zero_or_negative_values_with(DATA2_filtered, dependent_var,
+  significant_vars, replacement_value, apply_log_on_dependent = TRUE,
+  apply_log_on_significant_vars = rep(FALSE,
+  length(significant_vars)))`** — Returns a copy of the data frame with
+  non-positive values replaced only in the response/predictors selected for
+  logarithmic transformation. The logical vector
+  `apply_log_on_significant_vars` must be a logical vector or a list of scalar
+  logicals aligned position-by-position with `significant_vars`; the response
+  is controlled separately by `apply_log_on_dependent`. The positive finite
+  `replacement_value` must not
+  already occur in a column being changed. This makes `log()` computable, but
+  replacement changes the data and model interpretation, so choose the value
+  deliberately.
+
+Example group-median workflow:
+
+```r
+medians_by_stars <- calculate_group_medians(
+  DATA2, "TURNOVER2023", "STARS"
+)
+DATA2$TURNOVER2023 <- replace_missing_values_with_group_medians(
+  DATA2, "TURNOVER2023", "STARS", medians_by_stars
+)
+```
+
+Example model-and-diagnostics workflow:
+
+```r
+fit <- myLM(DATA2, "TURNOVER2023")
+dar_watson_test(
+  fit$forward_model,
+  fit$backward_model,
+  fit$reduced_model,
+  open_plot = grDevices::dev.new
+)
+regression_without_multicollinearity(fit$reduced_model)
+```
+
+### Regression and diagnostics
+
+- **`myLM(DATA2, variable_name, significance_level = 0.05)`** — Fits the full
+  model, a null/intercept-only model, forward and backward stepwise models,
+  and a reduced model containing predictors whose backward-model p-values are
+  at or below `significance_level`. `DATA2` must contain a numeric response
+  named by `variable_name`. The returned named list includes the filtered
+  data, all fitted models, and `significant_vars`; use these named elements
+  rather than relying on list positions. Stepwise selection uses AIC; the
+  p-value threshold is a separate rule for constructing the reduced model.
+- **`dar_watson_test(forward_model, backward_model, reduced_model,
+  open_plot)`** — Opens a diagnostic graphics device and plots each model's
+  standard `lm` diagnostic panels, then prints `lmtest::dwtest()` for the
+  reduced model. `open_plot` is a function that opens a device. These checks
+  help identify residual-pattern and autocorrelation concerns; they do not
+  establish that model assumptions are satisfied.
+- **`regression_without_multicollinearity(reduced_model)`** — Prints
+  `car::vif()` for the reduced `lm` model. VIFs describe predictor
+  collinearity and should be interpreted as diagnostics, not as a definitive
+  pass/fail decision.
+
 ## Reported findings
 
 ### Descriptive overview
@@ -400,7 +574,7 @@ security claims about the artifact.
 5. Keep R running while the script processes the data and displays plots. The
    script changes its working directory to the folder containing the selected
    workbook.
-6. Find the generated files in that workbook folder:
+6. In an interactive run, find the generated files in that workbook folder:
 
    - `output.txt` contains the printed analysis results.
    - `DATA1.rds` contains the imported data after selected columns are
@@ -410,13 +584,16 @@ security claims about the artifact.
 
 ## Important file behavior
 
-Before importing the workbook, the script deletes **every `.rds` file in the
-selected workbook's folder**. It then creates `DATA1.rds` and `DATA2.rds`
-there. The script also overwrites `output.txt` in that folder.
+The interactive file picker changes the working directory to the workbook's
+folder. The analysis writes `DATA1.rds`, `DATA2.rds`, and `output.txt` there,
+overwriting files with those names if they already exist. It does **not**
+automatically delete other `.rds` files; `delete_rds_files()` is a separate,
+manual helper. For API runs, the script writes the RDS backups in the
+executing user's home directory; the service copies them into the response
+archive and removes its temporary request files afterward.
 
-For a safer run, copy the workbook into a dedicated scratch folder and select
-that copy. Do not select a folder containing `.rds` files or `output.txt` that
-you need to preserve. The file picker retries if it is cancelled or given an
+For a safer interactive run, copy the workbook into a dedicated scratch folder
+and select that copy. The file picker retries if it is cancelled or given an
 invalid file; stop execution from RStudio if you need to abort.
 
 ## TODO

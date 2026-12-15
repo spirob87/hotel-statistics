@@ -165,7 +165,7 @@ saveRDS(DATA1, "DATA1.rds")
 # Create a deep copy of DATA1 in DATA2
 DATA2 = readRDS("DATA1.rds")
 
-all_stats = print_all_detailed_stats(DATA2, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
+all_stats = print_all_detailed_stats(DATA2, num_of_buckets, num_rows, num_cols, open_plot)
 
 
 
@@ -210,10 +210,9 @@ nas_per_column = colSums(is.na(DATA2))
 columns=which(nas_per_column >= 10)
 print(columns)
 
-# Find the median of column_name for each group in the current loop iteration
-# where the star rating is 1, 2, 3, 4, or 5.
-# There are five medians in total, one for each column_name group
-# with the corresponding star rating.
+# Fill missing numeric columns with their median within each hotel-star group.
+# This preserves differences between star categories instead of using one
+# overall median for every hotel.
 DATA2 = replace_column_value_with_median(DATA2, columns, "STARS")
 
 # Save datafrane in an RDS file for backup
@@ -227,7 +226,7 @@ attach(DATA2)
 
 print_all_statistics(DATA2)
 
-all_stats = print_all_detailed_stats(DATA2, all_stats, num_of_buckets, num_rows, num_cols, open_plot)
+all_stats = print_all_detailed_stats(DATA2, num_of_buckets, num_rows, num_cols, open_plot)
 
 print("Question 2a")
 # Question 2a

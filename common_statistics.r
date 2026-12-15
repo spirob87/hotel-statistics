@@ -1,5 +1,12 @@
 
-# Prompt until the user selects an xlsx file; cancelling exits with an error.
+#' Select an XLSX workbook with an interactive file picker.
+#'
+#' This is the interactive alternative to supplying `xlsx_path` through
+#' `analysis_config`. It sets the working directory to the workbook's folder
+#' because the analysis writes its output files there.
+#'
+#' @return The selected workbook path. Stops if the dialog is cancelled.
+#' @details Requires the `tcltk` package and an interactive R session.
 read_input = function() {
 	repeat {
 		# Prompt the user to select a file
@@ -25,8 +32,15 @@ read_input = function() {
 	return(xlsx_path)
 }
 
-# Validate requested names and convert matching columns to factors.
-# Report all missing names together, then return the updated data frame.
+#' Convert selected data-frame columns to factors.
+#'
+#' Categorical columns are factors so summaries and regression treat their
+#' values as categories rather than numeric measurements.
+#'
+#' @param data A data frame to update.
+#' @param factor_columns Character vector of column names to convert.
+#' @return A copy of `data` with the selected columns converted to factors.
+#' @details Stops with the names of all requested columns that are absent.
 convert_columns_to_factors = function(data, factor_columns) {
 	missing_factor_columns = setdiff(factor_columns, names(data))
 	if (length(missing_factor_columns) > 0) {
@@ -41,7 +55,13 @@ convert_columns_to_factors = function(data, factor_columns) {
 	data
 }
 
-# print all the unique values of each variable of a given dataframe
+#' Print the distinct observed values in every data-frame column.
+#'
+#' Useful for checking category labels, unexpected values, and data-entry
+#' issues before analysis.
+#'
+#' @param dataframe A data frame whose columns will be inspected.
+#' @return Invisibly returns `NULL`; prints each column's unique values.
 print_all_unique_values_per_column = function(dataframe) {
 	columns = colnames(dataframe)
 	for (column in columns) {
@@ -55,7 +75,13 @@ print_all_unique_values_per_column = function(dataframe) {
 	}
 }
 
-# print all the summaries of each variable of a given dataframe
+#' Print a base R summary for every data-frame column.
+#'
+#' Provides a quick overview of numeric distributions and categorical
+#' frequencies before more detailed statistics are calculated.
+#'
+#' @param dataframe A data frame whose columns will be summarized.
+#' @return Invisibly returns `NULL`; prints `summary()` for each column.
 print_all_summaries_per_column = function(dataframe) {
 	columns = colnames(dataframe)
 	for (column in columns) {
@@ -69,9 +95,14 @@ print_all_summaries_per_column = function(dataframe) {
 	}
 }
 
-# print all the unique values and the summary of a variable of a given variable name
+#' Print unique values and a summary for one vector.
+#'
+#' @param variable A vector to inspect.
+#' @param variable_name A label used in the printed headings.
+#' @return Invisibly returns `NULL`; prints the unique values and summary.
+#' @details Use this for focused checks of derived or business-critical
+#' variables without printing summaries for the whole data frame.
 print_variable_unique_values_and_summary = function(variable, variable_name) {
-	# Return the values and summary of the variable
 	cat('---------------------------------------\n')
 	cat(paste('    ', 'UNIQUE VALUES ', variable_name, '\n'))
 	cat('---------------------------------------\n')
@@ -93,7 +124,12 @@ print_variable_unique_values_and_summary = function(variable, variable_name) {
 	cat('\n')
 }
 
-# Delete all RDS files in the current folder
+#' Delete RDS files from the current working directory.
+#'
+#' @return Invisibly returns the full paths of the files it attempted to
+#' remove. Each removal result is also printed.
+#' @details Destructive: removes every file ending in `.rds` (case-insensitive)
+#' in `getwd()`. Use only when that directory contains disposable RDS files.
 delete_rds_files <- function() {
 
     # Find all .rds files in the current folder
@@ -112,6 +148,17 @@ delete_rds_files <- function() {
     invisible(rds_files)
 }
 
+#' Calculate descriptive statistics for numeric columns.
+#'
+#' These measures summarize center, spread, shape, and inequality before
+#' fitting models. Missing values are omitted from each calculation.
+#'
+#' @param data A data frame; numeric and integer columns are analyzed.
+#' @return A named list of per-column named lists: `means`, `fivenum`,
+#' `sample_sd`, `pop_sd`, `sample_CV`, `pop_CV`, `MAD_mean`, `MAD_median`,
+#' `skews`, `kurtosis`, `ginis`, and `GEO_mean`.
+#' @details Geometric means require non-negative values; negative values produce
+#' `NaN`. The Gini coefficient is meaningful for non-negative measurements.
 calculate_all_basic_stats = function(data) {
 	# Total number of observations in column_name
 	total_count = nrow(data)
@@ -181,9 +228,29 @@ calculate_all_basic_stats = function(data) {
 	return(list(means = means, fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis, GEO_mean = GEO_mean))
 }
 
-# For each column, display the plot type specified by the plot_type variable.
-# Plots are arranged in the requested grid and opened on a new graphics device.
+#' Plot selected numeric columns in a grid of graphics devices.
+#'
+#' Boxplots show spread and outliers; histogram-density panels show the
+#' distribution's shape. A fresh device is opened when a grid is full.
+#'
+#' @param data Data frame containing the columns to plot.
+#' @param column_names Character vector of columns to consider.
+#' @param plot_type Either `"boxplot"` or `"hist_density"`.
+#' @param all_stats Output from [calculate_all_basic_stats()], used for the
+#' histogram limits.
+#' @param num_of_buckets Number of histogram bins.
+#' @param num_figs_row Number of plot rows per device.
+#' @param num_figs_col Number of plot columns per device.
+#' @param new_plot_device Zero-argument function that opens a graphics device.
+#' Defaults to `grDevices::dev.new`.
+#' @return Invisibly returns `NULL`; draws plots as a side effect.
 do_specific_plot_for_every_column = function(data, column_names, plot_type, all_stats, num_of_buckets, num_figs_row, num_figs_col, new_plot_device = grDevices::dev.new) {
+	if (length(plot_type) != 1L || !plot_type %in% c("boxplot", "hist_density")) {
+		stop("plot_type must be either 'boxplot' or 'hist_density'.", call. = FALSE)
+	}
+	if (!is.function(new_plot_device)) {
+		stop("new_plot_device must be a function.", call. = FALSE)
+	}
 	counter = 0
 	plots_per_figure = num_figs_row * num_figs_col
 	# Histograms for numeric values
@@ -220,15 +287,32 @@ do_specific_plot_for_every_column = function(data, column_names, plot_type, all_
 
 }
 
+#' Draw boxplots and histogram-density plots for numeric columns.
+#'
+#' This pairs complementary views of each numeric variable: boxplots highlight
+#' spread and outliers, while histograms and density curves show distribution.
+#'
+#' @param data Data frame to plot.
+#' @param all_stats Output from [calculate_all_basic_stats()].
+#' @param num_of_buckets Number of histogram bins.
+#' @param num_figs_row Number of plot rows per graphics device.
+#' @param num_figs_col Number of plot columns per graphics device.
+#' @param new_plot_device Function that opens a graphics device; defaults to
+#' `grDevices::dev.new`.
+#' @return Invisibly returns `NULL`; draws plots as a side effect.
 useful_plots = function(data, all_stats, num_of_buckets, num_figs_row, num_figs_col, new_plot_device = grDevices::dev.new) {
-
-	# Get the column names from the data frame
 	column_names = names(data)
 
 	do_specific_plot_for_every_column(data, column_names, 'boxplot', all_stats, num_of_buckets, num_figs_row, num_figs_col, new_plot_device)
 	do_specific_plot_for_every_column(data, column_names, 'hist_density', all_stats, num_of_buckets, num_figs_row, num_figs_col, new_plot_device)
 }
 
+#' Print the calculated descriptive statistics for selected columns.
+#'
+#' @param all_stats Output from [calculate_all_basic_stats()].
+#' @param column_names Character vector of column names to print. Columns
+#' without numeric statistics are skipped.
+#' @return Invisibly returns `NULL`; prints the available statistics.
 print_statistics_for_all_columns = function(all_stats, column_names) {
 	for(column_name in column_names) {
 		if (column_name %in% names(all_stats[['fivenum']])) {
@@ -285,46 +369,102 @@ print_statistics_for_all_columns = function(all_stats, column_names) {
 	}
 }
 
-#
-# Calculate confidence intervals for each specified method based on the binomial proportions of the variable's values.
-#
-# Parameters:
-#
-# Default confidence level: 0.95
-# Default value: a list containing all methods requested in question 2a
-# data is the data frame
-# column_name is the variable whose value proportions are used to calculate confidence intervals
-#
-# Returns a list of lists, where each item is a vector with three components:
-# confidence level, lower confidence interval bound, and upper confidence interval bound
-#
+#' Calculate binomial confidence intervals for each observed category.
+#'
+#' The intervals estimate the proportion of non-missing observations belonging
+#' to each category. Multiple methods are returned to make their estimates
+#' available for comparison.
+#'
+#' @param data Data frame containing the categorical variable.
+#' @param column_name Name of the categorical column.
+#' @param conf_level Confidence level between 0 and 1; defaults to 0.95.
+#' @param method_to_use One or more methods accepted by
+#' [DescTools::BinomCI()], such as `"wilson"` or `"wald"`.
+#' @return A named list indexed by observed category. Each element contains
+#' the confidence-interval results returned by `DescTools::BinomCI()`.
+#' @details Missing values are excluded from both the category counts and the
+#' denominator; an error is raised if there are no observed values.
 calculate_cis_binom = function(data, column_name, conf_level = 0.95, method_to_use = c("wald", "wilson", "agresti-coull", "jeffreys", "pratt")) {
-	# Find the unique values of the specified column_name
-	unique_column_values = unique(data[[column_name]])
+	if (!column_name %in% names(data)) {
+		stop(sprintf("Column '%s' was not found in data.", column_name), call. = FALSE)
+	}
+	observed_values = data[[column_name]][!is.na(data[[column_name]])]
+	if (length(observed_values) == 0) {
+		stop(sprintf("Column '%s' contains no observed values.", column_name), call. = FALSE)
+	}
+	unique_column_values = unique(observed_values)
 
-	# Initialize the confidence interval list
 	cis = list()
+	total_count = length(observed_values)
 
-	# Total number of observations in column_name
-	total_count = nrow(data)
-
-	# For each unique value of the specified column_name
 	for (val in unique_column_values) {
-
-		# a. Count the observations where the variable has value val
-		val_count = sum(data[[column_name]] == val)
-
-		# b. Calculate and store confidence intervals for all five methods specified in question 2a
-		cis[[val]] = BinomCI(x = val_count, n = total_count, conf_level, method = method_to_use)
+		val_count = sum(observed_values == val)
+		cis[[as.character(val)]] = BinomCI(
+			x = val_count,
+			n = total_count,
+			conf.level = conf_level,
+			method = method_to_use
+		)
 	}
 
 	return(cis)
 }
 
-# dependent = 'TURNOVER2023'
-# a = 1.00001
-# = as.list(rep(TRUE, length(significant_vars)))
-replace_zero_or_negative_values_with = function(DATA2_filtered, dependent_var, significant_vars, a, apply_log_on_dependent=TRUE, apply_log_on_significant_vars) {
+#' Replace non-positive values in columns that will be log-transformed.
+#'
+#' `log()` is undefined for zero and negative values. Replacing those values
+#' with a small positive constant makes the requested transformations
+#' computable; the input data frame is copied rather than modified in place.
+#'
+#' @param DATA2_filtered Data frame to copy and update.
+#' @param dependent_var Name of the response column.
+#' @param significant_vars Character vector of predictor columns, in the same
+#' order as `apply_log_on_significant_vars`.
+#' @param replacement_value Positive finite constant used in place of
+#' non-positive values. It must not already occur in a column being changed.
+#' @param apply_log_on_dependent Whether the response will be log-transformed.
+#' @param apply_log_on_significant_vars Logical vector, or a list of scalar
+#' logical values, indicating which predictors will be log-transformed.
+#' Defaults to `FALSE` for every predictor.
+#' @return A copy of the input data frame with requested non-positive values
+#' replaced. Missing values are left unchanged.
+#' @details This changes the data and therefore the fitted model's
+#' interpretation; choose the replacement value based on the analysis rather
+#' than treating it as a neutral cleanup.
+replace_zero_or_negative_values_with = function(DATA2_filtered, dependent_var, significant_vars, replacement_value, apply_log_on_dependent = TRUE, apply_log_on_significant_vars = rep(FALSE, length(significant_vars))) {
+	if (!is.numeric(replacement_value) || length(replacement_value) != 1L ||
+		!is.finite(replacement_value) || replacement_value <= 0) {
+		stop("replacement_value must be one positive finite number.", call. = FALSE)
+	}
+	if (!is.logical(apply_log_on_dependent) || length(apply_log_on_dependent) != 1L ||
+		is.na(apply_log_on_dependent)) {
+		stop("apply_log_on_dependent must be one non-missing logical value.", call. = FALSE)
+	}
+	if (is.list(apply_log_on_significant_vars)) {
+		valid_flags = vapply(
+			apply_log_on_significant_vars,
+			function(flag) is.logical(flag) && length(flag) == 1L && !is.na(flag),
+			logical(1)
+		)
+		if (!all(valid_flags)) {
+			stop("List entries in apply_log_on_significant_vars must be scalar logical values.", call. = FALSE)
+		}
+		apply_log_on_significant_vars = unlist(apply_log_on_significant_vars, use.names = FALSE)
+	}
+	if (!is.logical(apply_log_on_significant_vars) ||
+		length(apply_log_on_significant_vars) != length(significant_vars) ||
+		anyNA(apply_log_on_significant_vars)) {
+		stop("apply_log_on_significant_vars must contain one non-missing logical value per predictor.", call. = FALSE)
+	}
+	columns_to_log = significant_vars[apply_log_on_significant_vars]
+	if (isTRUE(apply_log_on_dependent)) {
+		columns_to_log = c(columns_to_log, dependent_var)
+	}
+	missing_columns = setdiff(columns_to_log, names(DATA2_filtered))
+	if (length(missing_columns) > 0) {
+		stop(sprintf("Columns to log were not found: %s.", paste(missing_columns, collapse = ", ")), call. = FALSE)
+	}
+
 
 	if (length(apply_log_on_significant_vars) != length(significant_vars)) {
 		stop("Error because the list of significant vars does not have the same length with list of booleans to apply upon significat vars")
@@ -351,11 +491,23 @@ replace_zero_or_negative_values_with = function(DATA2_filtered, dependent_var, s
 	return(DATA2_filtered_new)
 }
 
-# Find the median of TURNOVER2023 for each group
-# where the star rating is 1, 2, 3, 4, or 5.
-# There are five medians in total, one for each
-# TURNOVER2023 group with the corresponding star rating.
+#' Calculate medians of one numeric column within groups.
+#'
+#' Group-specific medians preserve between-group differences better than
+#' replacing every missing value with a single overall median.
+#'
+#' @param dataframe Data frame containing the measurement and group columns.
+#' @param independent_column Name of the numeric measurement column.
+#' @param dependent_column Name of the column defining groups.
+#' @return A named list of medians, with one element per non-missing group.
+#' @details Missing measurements are ignored when each median is calculated.
 calculate_group_medians = function(dataframe, independent_column, dependent_column) {
+	if (!all(c(independent_column, dependent_column) %in% names(dataframe))) {
+		stop("The measurement and grouping columns must exist in dataframe.", call. = FALSE)
+	}
+	if (!is.numeric(dataframe[[independent_column]])) {
+		stop(sprintf("Column '%s' must be numeric.", independent_column), call. = FALSE)
+	}
 	group_values = unique(dataframe[[dependent_column]])
 	group_values = group_values[!is.na(group_values)]
 
@@ -366,10 +518,22 @@ calculate_group_medians = function(dataframe, independent_column, dependent_colu
 	medians
 }
 
-# For each group of NA values in TURNOVER2023 where the data has a one-star rating,
-# replace them with the corresponding median calculated above.
-# Apply the same process to the other four data star-rating groups.
+#' Impute missing measurements with their group's median.
+#'
+#' Use the medians returned by [calculate_group_medians()] to fill missing
+#' values without changing observed values or rows whose group is missing.
+#'
+#' @param dataframe Data frame containing the measurement and grouping columns.
+#' @param independent_column Name of the measurement column to impute.
+#' @param dependent_column Name of the grouping column.
+#' @param group_medians Named list of group medians, usually from
+#' [calculate_group_medians()].
+#' @return A vector of imputed measurement values, aligned to `dataframe` rows.
+#' @details Groups without a matching median remain missing.
 replace_missing_values_with_group_medians = function(dataframe, independent_column, dependent_column, group_medians) {
+	if (!all(c(independent_column, dependent_column) %in% names(dataframe))) {
+		stop("The measurement and grouping columns must exist in dataframe.", call. = FALSE)
+	}
 	independent_values = dataframe[[independent_column]]
 	dependent_values = dataframe[[dependent_column]]
 
@@ -382,6 +546,14 @@ replace_missing_values_with_group_medians = function(dataframe, independent_colu
 	independent_values
 }
 
+#' Print a compact structural and categorical overview of a data frame.
+#'
+#' Use this immediately after import or data preparation to expose column
+#' types, sample rows, summary statistics, and observed categories.
+#'
+#' @param data Data frame to inspect.
+#' @return Invisibly returns `NULL`; prints structure, first rows, summaries,
+#' and unique values.
 print_all_statistics = function(data) {
     # Describe the variables in each object and their types,
     # and show brief samples of the data (the first rows)
@@ -406,11 +578,20 @@ print_all_statistics = function(data) {
     print_all_unique_values_per_column(data)
 }
 
-print_all_detailed_stats = function(data, all_stats, num_of_buckets, num_rows, num_cols, open_plot) {
-    # Initialize variables for the following with statement
-    all_stats = NULL
-
-    # Calculate various statistics for DATA2
+#' Calculate, print, and plot detailed numeric summaries.
+#'
+#' This combines numeric statistics, formatted output, and distribution plots
+#' so the same analysis is applied consistently to imported and prepared data.
+#'
+#' @param data Data frame to summarize.
+#' @param num_of_buckets Number of histogram bins.
+#' @param num_rows Number of plot rows per graphics device.
+#' @param num_cols Number of plot columns per graphics device.
+#' @param open_plot Function that opens a graphics device; defaults to
+#' `grDevices::dev.new`. The API supplies a function that creates PNG files.
+#' @return The named statistics list returned by
+#' [calculate_all_basic_stats()].
+print_all_detailed_stats = function(data, num_of_buckets, num_rows, num_cols, open_plot = grDevices::dev.new) {
     all_stats = calculate_all_basic_stats(data)
     print_statistics_for_all_columns(all_stats, names(data))
 
@@ -420,7 +601,40 @@ print_all_detailed_stats = function(data, all_stats, num_of_buckets, num_rows, n
     return(all_stats)
 }
 
+#' Impute selected numeric columns with medians within a grouping column.
+#'
+#' This computes group medians itself and can process multiple measurement
+#' columns in one pass. Grouping avoids flattening differences between hotel
+#' star-rating classes when filling sparse values.
+#'
+#' @param DATA2 Data frame to copy and update.
+#' @param columns Character vector of measurement column names or integer
+#' column positions. Positions are resolved against `DATA2`.
+#' @param specific_column_name Name of the grouping column, such as `"STARS"`.
+#' @return A copy of `DATA2` with eligible missing numeric values imputed.
+#' @details Non-numeric columns are left unchanged. Rows with a missing group
+#' or a group whose measurements are all missing cannot be imputed.
 replace_column_value_with_median = function(DATA2, columns, specific_column_name) {
+	if (!specific_column_name %in% names(DATA2)) {
+		stop(sprintf("Grouping column '%s' was not found.", specific_column_name), call. = FALSE)
+	}
+	if (is.numeric(columns)) {
+		if (anyNA(columns) || any(!is.finite(columns)) ||
+			any(columns != floor(columns)) ||
+			any(columns < 1L | columns > ncol(DATA2))) {
+			stop("Numeric columns must contain valid column positions.", call. = FALSE)
+		}
+		column_names = names(DATA2)[columns]
+	} else if (is.character(columns)) {
+		column_names = columns
+	} else {
+		stop("columns must be a character vector of names or integer positions.", call. = FALSE)
+	}
+	missing_columns = setdiff(column_names, names(DATA2))
+	if (length(missing_columns) > 0) {
+		stop(sprintf("Columns were not found: %s.", paste(missing_columns, collapse = ", ")), call. = FALSE)
+	}
+
     counter = 1
     unique_column_values = unique(DATA2[[specific_column_name]])
     for(num in columns) {
@@ -441,9 +655,35 @@ replace_column_value_with_median = function(DATA2, columns, specific_column_name
     return(DATA2)
 }
 
-myLM = function(DATA2, variable_name, open_plot, conf_level = 0.05) {
-    # Keep only columns with more than one unique value
-    DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1)]
+#' Fit full, stepwise, and reduced linear regression models.
+#'
+#' Constant columns are removed because they cannot explain variation. Forward
+#' and backward AIC stepwise selection provide candidate predictor sets; the
+#' reduced model retains predictors whose backward-model p-values meet the
+#' significance threshold.
+#'
+#' @param DATA2 Data frame containing the response and candidate predictors.
+#' @param variable_name Name of the numeric response column.
+#' @param significance_level Maximum p-value for retaining a predictor;
+#' defaults to 0.05.
+#' @return A named list containing `DATA2_filtered`, `full_model`,
+#' `null_model`, `forward_model`, `backward_model`, `reduced_model`, and
+#' `significant_vars`.
+#' @details Prints summaries for all three selected models. Returned model
+#' objects can be used for diagnostics and downstream comparisons.
+myLM = function(DATA2, variable_name, significance_level = 0.05) {
+	if (!variable_name %in% names(DATA2)) {
+		stop(sprintf("Response column '%s' was not found in DATA2.", variable_name), call. = FALSE)
+	}
+	if (!is.numeric(DATA2[[variable_name]])) {
+		stop(sprintf("Response column '%s' must be numeric.", variable_name), call. = FALSE)
+	}
+	if (!is.numeric(significance_level) || length(significance_level) != 1L ||
+		!is.finite(significance_level) || significance_level < 0 ||
+		significance_level > 1) {
+		stop("significance_level must be a number between 0 and 1.", call. = FALSE)
+	}
+    DATA2_filtered = DATA2[, sapply(DATA2, function(x) length(unique(na.omit(x))) > 1), drop = FALSE]
     formula1 <- as.formula(paste(variable_name, " ~ ."))
 
     # Initial full model (uses all variables)
@@ -458,22 +698,23 @@ myLM = function(DATA2, variable_name, open_plot, conf_level = 0.05) {
     forward_model = step(null_model,
                          scope = list(lower = null_model, upper = full_model),
                          direction = "forward",
-                         trace = FALSE) # Enable printing of steps
+                         trace = FALSE) # Keep step-selection details out of the report.
 
     # Backward Stepwise Selection
     backward_model = step(full_model,
                           direction = "backward",
-                          trace = FALSE) # Enable printing of steps
+                          trace = FALSE) # Keep step-selection details out of the report.
 
-    # Check for significant variables (p-value < 0.05)
-    # Store the p-values
-    p_values = summary(backward_model)$coefficients[, 4] # 4th column: p-values
-
-    # Select variables with p-value <= 0.05
-    significant_vars = names(p_values[p_values <= conf_level])
-
-    # Rebuild the model using the significant variables
-    formula = as.formula(paste(paste(variable_name, " ~"), paste(significant_vars, collapse = " + ")))
+    p_values = summary(backward_model)$coefficients[, 4]
+    significant_vars = setdiff(
+		names(p_values[p_values <= significance_level]),
+		"(Intercept)"
+	)
+	formula = if (length(significant_vars) > 0) {
+		as.formula(paste(variable_name, "~", paste(significant_vars, collapse = " + ")))
+	} else {
+		as.formula(paste(variable_name, "~ 1"))
+	}
     reduced_model = lm(formula, data = DATA2_filtered)
 
     # Display the results of the forward model
@@ -519,6 +760,20 @@ myLM = function(DATA2, variable_name, open_plot, conf_level = 0.05) {
     ))
 }
 
+#' Plot regression diagnostics and test residual independence.
+#'
+#' The diagnostic panels help check linear-model assumptions for each selected
+#' model. The Durbin-Watson test is then applied to the reduced model to assess
+#' first-order residual autocorrelation.
+#'
+#' @param forward_model Linear model selected by forward stepwise selection.
+#' @param backward_model Linear model selected by backward stepwise selection.
+#' @param reduced_model Final reduced linear model.
+#' @param open_plot Function that opens a graphics device before each panel.
+#' @return Invisibly returns `NULL`; prints the Durbin-Watson test result and
+#' draws diagnostic plots.
+#' @details A non-significant Durbin-Watson result is not proof of independence;
+#' interpret it with the model design and residual diagnostics.
 dar_watson_test = function(forward_model, backward_model, reduced_model, open_plot) {
 
     # Final evaluation of the forward model
@@ -541,8 +796,16 @@ dar_watson_test = function(forward_model, backward_model, reduced_model, open_pl
 
 }
 
+#' Print variance inflation factors for a fitted regression model.
+#'
+#' VIFs summarize how much predictor collinearity inflates coefficient
+#' variance. They are a diagnostic aid, not a pass/fail test.
+#'
+#' @param reduced_model Fitted `lm` model whose predictors are to be checked.
+#' @return Invisibly returns `NULL`; prints the VIF values from `car::vif()`.
+#' @details A model with no eligible predictors may not have meaningful VIF
+#' values; interpret results alongside the model formula and sample size.
 regression_without_multicollinearity = function(reduced_model) {
-    # No multicollinearity: independent variables should not be excessively correlated with one another.
     cat('\n')
     cat('\n')
     cat('---------------------------------------------------------------------------------------\n')
