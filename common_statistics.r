@@ -159,9 +159,8 @@ delete_rds_files <- function() {
 #' `skews`, `kurtosis`, `ginis`, and `GEO_mean`.
 #' @details Geometric means require non-negative values; negative values produce
 #' `NaN`. The Gini coefficient is meaningful for non-negative measurements.
+#' Stops with an informative error if a numeric column has no non-missing values.
 calculate_all_basic_stats = function(data) {
-	# Total number of observations in column_name
-	total_count = nrow(data)
 
 	# Initialize statistics
 	fivenum = list()
@@ -181,6 +180,14 @@ calculate_all_basic_stats = function(data) {
 	columns = names(data)
 	for (column in columns) {
 		if (class(data[[column]]) == "numeric") {
+			column_values = data[[column]][!is.na(data[[column]])]
+			if (length(column_values) == 0L) {
+				stop(sprintf(
+					"Cannot calculate descriptive statistics: numeric column '%s' has no non-missing values.",
+					column
+				), call. = FALSE)
+			}
+
 			# Calculate the mean
 			means[[column]] = mean(data[[column]], na.rm = TRUE)
 
@@ -191,7 +198,7 @@ calculate_all_basic_stats = function(data) {
 			sample_sd[[column]] = sd(data[[column]], na.rm = TRUE)
 
 			# Calculate the population standard deviation
-			pop_sd[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm = TRUE)
+			pop_sd[[column]] = sqrt(mean((column_values - mean(column_values))^2))
 
 			# Calculate the sample coefficient of variation
 			sample_CV[[column]] = CoefVar(data[[column]], weights = NULL, unbiased = TRUE, na.rm = TRUE)

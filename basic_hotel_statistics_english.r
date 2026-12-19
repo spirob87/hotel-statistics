@@ -236,8 +236,12 @@ print("Question 2c")
 # Question 2c
 open_plot()
 par(mfrow = c(1, 2))
-PlotQQ(which(DATA2$REGION_TWO == 'ΗΠΕΙΡΩΤΙΚΗ'), main = "Normality check for mainland regions")
-PlotQQ(which(DATA2$REGION_TWO == 'ΝΗΣΙΩΤΙΚΗ'), main = "Normality check for island regions")
+mainland_turnover = DATA2$TURNOVER2023[DATA2$REGION_TWO == 'ΗΠΕΙΡΩΤΙΚΗ' & !is.na(DATA2$TURNOVER2023)]
+island_turnover = DATA2$TURNOVER2023[DATA2$REGION_TWO == 'ΝΗΣΙΩΤΙΚΗ' & !is.na(DATA2$TURNOVER2023)]
+qqnorm(mainland_turnover, main = "Normality check for mainland turnover")
+qqline(mainland_turnover)
+qqnorm(island_turnover, main = "Normality check for island turnover")
+qqline(island_turnover)
 
 print("Question 3a")
 # Question 3a
