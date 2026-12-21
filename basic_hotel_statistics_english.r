@@ -257,42 +257,7 @@ regression_without_multicollinearity(result_lm$reduced_model)
 # The number of combinations is 2^(length(significant_vars) + 1).
 dependent_var = "TURNOVER2023"
 predictor_vars = result_lm$significant_vars
-transformation_models = list()
-
-combination_count = 2^(length(predictor_vars) + 1)
-for (combination_index in seq_len(combination_count)) {
-	predictor_combination_count = 2^length(predictor_vars)
-	predictor_mask = (combination_index - 1) %% predictor_combination_count
-	apply_log_on_dependent = combination_index <= predictor_combination_count
-	predictor_log_flags = vapply(
-		seq_along(predictor_vars),
-		function(index) bitwAnd(predictor_mask, bitwShiftL(1, index - 1)) != 0,
-		logical(1)
-	)
-
-	DATA2_filtered_new = result_lm$DATA2_filtered
-	logged_columns = predictor_vars[predictor_log_flags]
-	if (apply_log_on_dependent) {
-		logged_columns = c(logged_columns, dependent_var)
-	}
-	for (column_name in unique(logged_columns)) {
-		if (!is.numeric(DATA2_filtered_new[[column_name]])) {
-			stop(sprintf("Cannot log-transform non-numeric column '%s'.", column_name), call. = FALSE)
-		}
-		if (any(DATA2_filtered_new[[column_name]] <= 0 & !is.na(DATA2_filtered_new[[column_name]]))) {
-			DATA2_filtered_new[[column_name]][
-				DATA2_filtered_new[[column_name]] <= 0 & !is.na(DATA2_filtered_new[[column_name]])
-			] = a
-		}
-	}
-
-	predictor_terms = predictor_vars
-	predictor_terms[predictor_log_flags] = paste0("log(", predictor_vars[predictor_log_flags], ")")
-	response_term = if (apply_log_on_dependent) paste0("log(", dependent_var, ")") else dependent_var
-	model_formula = reformulate(predictor_terms, response = response_term)
-	model_name = sprintf("combination_%d", combination_index)
-	transformation_models[[model_name]] = lm(model_formula, data = DATA2_filtered_new)
-}
+transformation_models = transform_to_log_lm_models(predictor_vars, dependent_var)
 
 # Preserve the existing downstream model name as an alias.
 if (length(transformation_models) >= 10) {
