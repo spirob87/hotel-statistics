@@ -340,6 +340,7 @@ print_statistics_for_all_columns = function(all_stats, column_names) {
 			print(paste('Sample standard deviation: ', all_stats[['sample_sd']][[column_name]]))
 			cat('\n')
 			cat('\n')
+			#TODO check
 			print(paste('Population standard deviation: ', all_stats[['pop_sd']][[column_name]]))
 			cat('\n')
 			cat('\n')
