@@ -162,10 +162,14 @@ delete_rds_files <- function() {
 #' Stops with an informative error if a numeric column has no non-missing values.
 calculate_all_basic_stats = function(data) {
 
+    # Total number of observations in column_name
+	total_count = nrow(data)
+
 	# Initialize statistics
 	fivenum = list()
 	sample_sd = list()
-	pop_sd = list()
+	pop_sd1 = list()
+	pop_sd2 = list()
 	sample_CV = list()
 	pop_CV = list()
 	means = list()
@@ -197,8 +201,11 @@ calculate_all_basic_stats = function(data) {
 			# Calculate the sample standard deviation
 			sample_sd[[column]] = sd(data[[column]], na.rm = TRUE)
 
-			# Calculate the population standard deviation
-			pop_sd[[column]] = sqrt(mean((column_values - mean(column_values))^2))
+			# Calculate the population standard deviation number1
+            pop_sd1[[column]] = sd(data[[column]]*((total_count-1)/total_count), na.rm = TRUE)
+
+			# Calculate the population standard deviation number2
+			pop_sd2[[column]] = sqrt(mean((column_values - mean(column_values))^2))
 
 			# Calculate the sample coefficient of variation
 			sample_CV[[column]] = CoefVar(data[[column]], weights = NULL, unbiased = TRUE, na.rm = TRUE)
@@ -232,7 +239,7 @@ calculate_all_basic_stats = function(data) {
 
 		}
 	}
-	return(list(means = means, fivenum = fivenum, sample_sd = sample_sd, pop_sd = pop_sd, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis, GEO_mean = GEO_mean))
+	return(list(means = means, fivenum = fivenum, sample_sd = sample_sd, pop_sd1 = pop_sd1, pop_sd2 = pop_sd2, sample_CV = sample_CV, pop_CV = pop_CV, MAD_mean = MAD_mean, MAD_median = MAD_median, skews = skews, kurtosis = kurtosis, ginis = ginis, GEO_mean = GEO_mean))
 }
 
 #' Plot selected numeric columns in a grid of graphics devices.
@@ -339,9 +346,11 @@ print_statistics_for_all_columns = function(all_stats, column_names) {
 			cat('\n')
 			print(paste('Sample standard deviation: ', all_stats[['sample_sd']][[column_name]]))
 			cat('\n')
-			cat('\n')
-			#TODO check
-			print(paste('Population standard deviation: ', all_stats[['pop_sd']][[column_name]]))
+            cat('\n')
+            print(paste('Population standard deviation 1: ', all_stats[['pop_sd1']][[column_name]]))
+            cat('\n')
+            cat('\n')
+			print(paste('Population standard deviation 2: ', all_stats[['pop_sd2']][[column_name]]))
 			cat('\n')
 			cat('\n')
 			print(paste('Sample coefficient of variation: ', all_stats[['sample_CV']][[column_name]]))
@@ -566,11 +575,11 @@ print_all_statistics = function(data) {
     # Describe the variables in each object and their types,
     # and show brief samples of the data (the first rows)
     # to get an idea of their values.
-    str(data)
+    print(str(data))
 
     # Brief samples of the data (the first rows)
     # to get an idea of their values.
-    head(data)
+    print(head(data))
 
     # The summary() function automatically calculates the following descriptive statistics for the vector:
     #  -> Min: the minimum value (the smallest element in the vector).

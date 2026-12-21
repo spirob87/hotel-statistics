@@ -338,8 +338,10 @@ cat('    ANOVA of various regression models         \n')
 cat('--------------------------------------------------\n')
 cat('\n')
 cat('\n')
-#todo check
-# print(anova(reduced_model_log1, reduced_model_log2, reduced_model_log3, reduced_model_log4, reduced_model_log5, reduced_model_log6, reduced_model_log7, reduced_model_log8, reduced_model_log9, reduced_model_log10, reduced_model_log11, reduced_model_log12, reduced_model_log13, reduced_model_log14, reduced_model_log15, reduced_model_log16, reduced_model_log17, reduced_model_log18, reduced_model_log19, reduced_model_log20, reduced_model_log21, reduced_model_log22, reduced_model_log23, reduced_model_log24, reduced_model_log25, reduced_model_log26, reduced_model_log27, reduced_model_log28, reduced_model_log29, reduced_model_log30, reduced_model_log31, reduced_model_log32, test = "Chisq"))
+print(do.call(
+	stats::anova,
+	c(unname(transformation_models), list(test = "Chisq"))
+))
 
 print("Question 3c")
 # Question 3c
