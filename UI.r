@@ -12,15 +12,6 @@ if (length(missing_packages) > 0) {
 	)
 }
 
-default_col_classes <- c(
-	"numeric", "character", "character", "numeric", "numeric", "character",
-	"character", "numeric", "numeric", "numeric", "numeric", "numeric",
-	"numeric", "numeric", "numeric", "numeric", "character", "numeric",
-	"numeric", "numeric", "numeric", "numeric", "numeric"
-)
-default_factor_columns <- c(
-	"STARS", "REGION", "OPERATION", "CHAIN", "HOTELEMPLOYEES01", "BOOKINGOTA"
-)
 supported_col_classes <- c(
 	"numeric", "character", "integer", "logical", "Date", "POSIXct"
 )
@@ -66,6 +57,19 @@ parse_positive_number <- function(request, name, default, integer = FALSE) {
 	if (integer) as.integer(parsed) else parsed
 }
 
+parse_nonnegative_integer <- function(request, name, default) {
+	value <- query_value(request, name, as.character(default))
+	parsed <- suppressWarnings(as.numeric(value))
+	if (length(parsed) != 1L || is.na(parsed) || !is.finite(parsed) ||
+		parsed < 0 || parsed != floor(parsed) || parsed > .Machine$integer.max) {
+		stop(sprintf(
+			"Query parameter '%s' must be a non-negative integer.",
+			name
+		), call. = FALSE)
+	}
+	as.integer(parsed)
+}
+
 parse_string_array <- function(request, name, default, allow_empty = FALSE) {
 	value <- query_value(request, name, NULL)
 	if (is.null(value)) {
@@ -95,7 +99,10 @@ parse_string_array <- function(request, name, default, allow_empty = FALSE) {
 }
 
 parse_col_classes <- function(request) {
-	classes <- parse_string_array(request, "colClasses", default_col_classes)
+	classes <- parse_string_array(request, "colClasses", NULL)
+	if (is.null(classes)) {
+		stop("Query parameter 'colClasses' is required.", call. = FALSE)
+	}
 	if (any(!classes %in% supported_col_classes)) {
 		stop(sprintf(
 			"Each colClasses entry must be one of: %s.",
@@ -107,8 +114,11 @@ parse_col_classes <- function(request) {
 
 parse_factor_columns <- function(request) {
 	columns <- parse_string_array(
-		request, "factor_columns", default_factor_columns, allow_empty = TRUE
+		request, "factor_columns", NULL, allow_empty = TRUE
 	)
+	if (is.null(columns)) {
+		stop("Query parameter 'factor_columns' is required.", call. = FALSE)
+	}
 	if (anyDuplicated(columns)) {
 		stop("'factor_columns' must not contain duplicate column names.", call. = FALSE)
 	}
@@ -334,16 +344,17 @@ function() {
 #* Run the statistical analysis on an uploaded XLSX workbook.
 #* @param a Positive replacement value used by the log-transformed models.
 #* @param num_of_buckets Positive integer number of histogram buckets.
-#* @param colClasses URL-encoded JSON array with one R type per Excel column.
-#* @param factor_columns URL-encoded JSON array of column names to convert to factors.
+#* @param colClasses Required URL-encoded JSON array with one R type per Excel column.
+#* @param factor_columns Required URL-encoded JSON array of column names to convert to factors. Use [] for none.
 #* @param num_rows Number of plot rows per figure.
 #* @param num_cols Number of plot columns per figure.
+#* @param nas_limit Minimum number of missing values required to replace a column.
 #* @param xlsx:file* XLSX workbook to analyze.
 #* @parser multi
 #* @parser octet
 #* @serializer octet
 #* @post /analyze
-function(req, res, xlsx = NULL) {
+function(req, res, colClasses, factor_columns, xlsx = NULL) {
 	excel_bytes <- uploaded_excel_bytes(req)
 	if (!is.raw(excel_bytes) || length(excel_bytes) < 4L ||
 		length(excel_bytes) > max_excel_bytes ||
@@ -362,7 +373,8 @@ function(req, res, xlsx = NULL) {
 		colClasses = parse_col_classes(req),
 		factor_columns = parse_factor_columns(req),
 		num_rows = parse_positive_number(req, "num_rows", 2, integer = TRUE),
-		num_cols = parse_positive_number(req, "num_cols", 3, integer = TRUE)
+		num_cols = parse_positive_number(req, "num_cols", 3, integer = TRUE),
+		nas_limit = parse_nonnegative_integer(req, "nas_limit", 10)
 	)
 	result <- run_analysis(excel_bytes, parameters)
 	plumber::as_attachment(result, "analysis-results.zip")

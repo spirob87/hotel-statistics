@@ -32,6 +32,89 @@ read_input = function() {
 	return(xlsx_path)
 }
 
+#' Collect Excel column settings in an interactive dialog.
+#'
+#' @return A list containing `colClasses` and `factor_columns` character vectors.
+#' @details Both fields accept comma-separated values and are required.
+read_analysis_columns = function() {
+	if (!interactive()) {
+		stop("Column settings can only be collected in an interactive session.", call. = FALSE)
+	}
+	if (!requireNamespace("tcltk", quietly = TRUE)) {
+		stop("The tcltk package is required to enter column settings.", call. = FALSE)
+	}
+
+	window = tcltk::tktoplevel()
+	tcltk::tkwm.title(window, "Excel column settings")
+	tcltk::tkwm.protocol(window, "WM_DELETE_WINDOW", function() tcltk::tkdestroy(window))
+
+	tcltk::tkgrid(tcltk::tklabel(
+		window,
+		text = "Column classes (comma-separated: numeric, character, integer, logical, Date, POSIXct)"
+	), sticky = "w", padx = 8, pady = c(8, 2))
+	classes_value = tcltk::tclVar("")
+	classes_entry = tcltk::tkentry(window, textvariable = classes_value, width = 70)
+	tcltk::tkgrid(classes_entry, sticky = "ew", padx = 8)
+
+	tcltk::tkgrid(tcltk::tklabel(
+		window,
+		text = "Factor columns (comma-separated names; enter [] for none)"
+	), sticky = "w", padx = 8, pady = c(8, 2))
+	factors_value = tcltk::tclVar("")
+	factors_entry = tcltk::tkentry(window, textvariable = factors_value, width = 70)
+	tcltk::tkgrid(factors_entry, sticky = "ew", padx = 8)
+
+	status_label = tcltk::tklabel(window, text = "Both fields are required.")
+	tcltk::tkgrid(status_label, sticky = "w", padx = 8, pady = c(6, 2))
+
+	result = NULL
+	submit = function() {
+		classes_text = trimws(tcltk::tclvalue(classes_value))
+		factors_text = trimws(tcltk::tclvalue(factors_value))
+		if (!nzchar(classes_text) || !nzchar(factors_text)) {
+			tcltk::tkconfigure(status_label, text = "Both fields are required.")
+			return(invisible(NULL))
+		}
+
+		classes = trimws(strsplit(classes_text, ",", fixed = TRUE)[[1]])
+		factors = if (factors_text == "[]") {
+			character()
+		} else {
+			trimws(strsplit(factors_text, ",", fixed = TRUE)[[1]])
+		}
+		if (any(!nzchar(classes)) || any(!classes %in% c(
+			"numeric", "character", "integer", "logical", "Date", "POSIXct"
+		))) {
+			tcltk::tkconfigure(
+				status_label,
+				text = "Use supported classes: numeric, character, integer, logical, Date, POSIXct."
+			)
+			return(invisible(NULL))
+		}
+		if (any(!nzchar(factors)) || anyDuplicated(factors)) {
+			tcltk::tkconfigure(
+				status_label,
+				text = "Factor column names must be non-empty and unique."
+			)
+			return(invisible(NULL))
+		}
+
+		result <<- list(colClasses = classes, factor_columns = factors)
+		tcltk::tkdestroy(window)
+		invisible(NULL)
+	}
+	ok_button = tcltk::tkbutton(window, text = "OK", command = submit)
+	tcltk::tkgrid(ok_button, sticky = "e", padx = 8, pady = 8)
+	tcltk::tkgrid.columnconfigure(window, 0, weight = 1)
+	tcltk::tkfocus(classes_entry)
+	tcltk::tkwait.window(window)
+
+	if (is.null(result)) {
+		stop("Column settings dialog was closed before both fields were provided.", call. = FALSE)
+	}
+	result
+}
+
 #' Convert selected data-frame columns to factors.
 #'
 #' Categorical columns are factors so summaries and regression treat their

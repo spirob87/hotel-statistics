@@ -124,7 +124,8 @@ request body.
 | `num_of_buckets` | `10` | Number of buckets. |
 | `num_rows` | `2` | Number of plot rows per figure. |
 | `num_cols` | `3` | Number of plot columns per figure. |
-| `colClasses` | ["numeric", "character", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"] | URL-encoded JSON array with one type per first-worksheet column. Supported types: `numeric`, `character`, `integer`, `logical`, `Date`, and `POSIXct`. The API validates its length against the worksheet. |
+| `nas_limit` | `10` | Minimum number of missing values required before replacing a column. |
+| `colClasses` | ["numeric", "character", "character", "numeric", "numeric", "character", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric", "character", "numeric", "numeric", "numeric", "numeric", "numeric", "numeric"] | URL-encoded JSON array with one R type per first-worksheet column. Supported types: `numeric`, `character`, `integer`, `logical`, `Date`, and `POSIXct`. The API validates its length against the worksheet. |
 | `factor_columns` | ["STARS", "REGION", "OPERATION", "CHAIN", "HOTELEMPLOYEES01", "BOOKINGOTA"] | URL-encoded JSON array of first-worksheet column names to convert to factors. Use `factor_columns=%5B%5D` to convert none. |
 
 ### Response
@@ -148,7 +149,7 @@ curl.exe -X POST `
 
 ```powershell
 curl -X 'POST' \
-  'http://127.0.0.1:8080/analyze?a=1.00001&num_of_buckets=10&colClasses=%5B%22numeric%22%2C%20%22character%22%2C%20%22character%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22character%22%2C%20%09%22character%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%09%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22character%22%2C%20%22numeric%22%2C%20%09%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%5D&factor_columns=%5B%22STARS%22%2C%20%22REGION%22%2C%20%22OPERATION%22%2C%20%22CHAIN%22%2C%20%22HOTELEMPLOYEES01%22%2C%20%22BOOKINGOTA%22%5D&num_rows=2&num_cols=3' \
+  'http://127.0.0.1:8080/analyze?a=1.00001&num_of_buckets=10&nas_limit=10&colClasses=%5B%22numeric%22%2C%20%22character%22%2C%20%22character%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22character%22%2C%20%09%22character%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%09%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22character%22%2C%20%22numeric%22%2C%20%09%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%2C%20%22numeric%22%5D&factor_columns=%5B%22STARS%22%2C%20%22REGION%22%2C%20%22OPERATION%22%2C%20%22CHAIN%22%2C%20%22HOTELEMPLOYEES01%22%2C%20%22BOOKINGOTA%22%5D&num_rows=2&num_cols=3' \
   -H 'accept: application/octet-stream' \
   -H 'Content-Type: multipart/form-data' \
   -F 'xlsx=@Hotel_Data_Survey_2023.xlsx;type=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -585,7 +586,8 @@ security claims about the artifact.
 ## Important file behavior
 
 The interactive file picker changes the working directory to the workbook's
-folder. The analysis writes `DATA1.rds`, `DATA2.rds`, and `output.txt` there,
+folder, then asks for the comma-separated column classes and factor-column
+names in a required-fields dialog. The analysis writes `DATA1.rds`, `DATA2.rds`, and `output.txt` there,
 overwriting files with those names if they already exist. It does **not**
 automatically delete other `.rds` files; `delete_rds_files()` is a separate,
 manual helper. For API runs, the script writes the RDS backups in the

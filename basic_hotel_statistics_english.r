@@ -97,39 +97,48 @@ library(lmtest)
 # Use classes
 library(R6)
 
-default_col_classes = c(
-	"numeric", "character", "character", "numeric", "numeric", "character",
-	"character", "numeric", "numeric", "numeric", "numeric", "numeric",
-	"numeric", "numeric", "numeric", "numeric", "character", "numeric",
-	"numeric", "numeric", "numeric", "numeric", "numeric"
-)
-default_factor_columns = c(
-	"STARS", "REGION", "OPERATION", "CHAIN", "HOTELEMPLOYEES01", "BOOKINGOTA"
-)
 if (!exists("analysis_config", inherits = FALSE)) {
 	analysis_config = list(
 		a = 1.00001,
 		num_of_buckets = 10,
-		colClasses = default_col_classes,
-		factor_columns = default_factor_columns,
+		nas_limit = 10,
 		num_rows = 2,
 		num_cols = 3,
 		split_output = TRUE
 	)
 }
+nas_limit = if (is.null(analysis_config$nas_limit)) 10 else analysis_config$nas_limit
+if (is.null(nas_limit) || !is.numeric(nas_limit) || length(nas_limit) != 1 ||
+	is.na(nas_limit) || !is.finite(nas_limit) || nas_limit < 0 ||
+	nas_limit != floor(nas_limit)) {
+	stop("analysis_config$nas_limit must be a non-negative integer.", call. = FALSE)
+}
+nas_limit = as.integer(nas_limit)
 a = analysis_config$a
 num_of_buckets = analysis_config$num_of_buckets
-colClasses = analysis_config$colClasses
-factor_columns = analysis_config$factor_columns
 num_rows = analysis_config$num_rows
 num_cols = analysis_config$num_cols
 open_plot = if (is.function(analysis_config$open_plot)) analysis_config$open_plot else grDevices::dev.new
+colClasses = analysis_config$colClasses
+factor_columns = analysis_config$factor_columns
+if (is.null(colClasses) || is.null(factor_columns)) {
+	if (!interactive()) {
+		stop(
+			"analysis_config$colClasses and analysis_config$factor_columns are required for non-interactive execution.",
+			call. = FALSE
+		)
+	}
+	column_config = read_analysis_columns()
+	colClasses = column_config$colClasses
+	factor_columns = column_config$factor_columns
+}
 
 print(a)
 print(num_of_buckets)
-print(colClasses)
+print(nas_limit)
 print(num_rows)
 print(num_cols)
+print(colClasses)
 
 xlsx_path = analysis_config$xlsx_path
 if (is.null(xlsx_path)) {
@@ -206,8 +215,8 @@ print("Question 1d")
 # Number of NAs per column: nas_per_column is a vector showing how many NAs are in each DATA2 column.
 nas_per_column = colSums(is.na(DATA2))
 
-# Keep only the variables with at least 10 NAs
-columns=which(nas_per_column >= 10)
+# Keep only the variables with at least nas_limit NAs
+columns=which(nas_per_column >= nas_limit)
 
 # Fill missing numeric columns with their median within each hotel-star group.
 # This preserves differences between star categories instead of using one
