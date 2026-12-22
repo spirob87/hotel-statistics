@@ -430,6 +430,8 @@ run_analysis <- function(excel_bytes, parameters) {
 	analysis_env$analysis_config <- c(parameters, list(
 		xlsx_path = xlsx_path,
 		output_path = output_path,
+		output_dir = working_dir,
+		script_dir = project_dir,
 		split_output = FALSE,
 		open_plot = open_plot
 	))
@@ -444,9 +446,8 @@ run_analysis <- function(excel_bytes, parameters) {
 	unlink(clean_output_path)
 	log_analysis_output(output_path)
 
-	# The analysis script saves these backups in the user's home directory.
 	rds_files <- c("DATA1.rds", "DATA2.rds")
-	rds_source_paths <- file.path(path.expand("~"), rds_files)
+	rds_source_paths <- file.path(working_dir, rds_files)
 	missing_rds_files <- rds_files[!file.exists(rds_source_paths)]
 	if (length(missing_rds_files) > 0L) {
 		stop(
@@ -455,14 +456,6 @@ run_analysis <- function(excel_bytes, parameters) {
 			call. = FALSE
 		)
 	}
-	if (!all(file.copy(
-		rds_source_paths,
-		file.path(working_dir, rds_files),
-		overwrite = TRUE
-	))) {
-		stop("Could not copy the RDS output files into the result archive.", call. = FALSE)
-	}
-
 	plot_files <- sort(list.files(
 		plots_dir, pattern = "\\.png$", full.names = TRUE
 	))

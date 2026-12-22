@@ -626,11 +626,10 @@ replace_column_value_with_median = function(DATA2, columns, specific_column_name
         # Apply only to numeric variables
         if (class(DATA2[[column_name]]) == "numeric") {
             for (unique_value in unique_column_values) {
-                print(DATA2[[specific_column_name]] == as.numeric(unique_value))
                 median_column_unique_value = median(DATA2[[column_name]][as.character(DATA2[[specific_column_name]]) == as.character(unique_value)], na.rm = TRUE)
                 DATA2[[column_name]] = ifelse(is.na(DATA2[[column_name]]) & as.character(DATA2[[specific_column_name]]) == as.character(unique_value), median_column_unique_value, DATA2[[column_name]])
-                print("next")
             }
+            # TODO check why this is here
             # DATA2[[column_name]] = ifelse(DATA2[[column_name]] < 1000 & !is.na(DATA2[[column_name]]), DATA2[[column_name]] * 1000, DATA2[[column_name]])
         }
         counter = counter + 1

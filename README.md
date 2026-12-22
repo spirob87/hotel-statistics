@@ -593,9 +593,9 @@ changes the working directory to the selected workbook's folder. The analysis
 writes `DATA1.rds`, `DATA2.rds`, and `output.txt` there,
 overwriting files with those names if they already exist. It does **not**
 automatically delete other `.rds` files; `delete_rds_files()` is a separate,
-manual helper. For API runs, the script writes the RDS backups in the
-executing user's home directory; the service copies them into the response
-archive and removes its temporary request files afterward.
+manual helper. For API runs, the RDS backups are written in the request's
+temporary directory, included in the response archive, and removed with that
+directory when the request completes.
 
 For a safer interactive run, copy the workbook into a dedicated scratch folder
 and select that copy. The file picker retries if it is cancelled or given an

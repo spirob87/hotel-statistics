@@ -1,22 +1,35 @@
 # R version used by this program: version 4.2.0 (2022-04-22 ucrt)
 
-# Load the shared function library before changing the working directory.
-script_arg = grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
-if (length(script_arg) == 1) {
-	script_path = sub("^--file=", "", script_arg)
+# Load shared functions relative to the analysis script, not the process
+# working directory, which may have changed between service requests.
+script_dir = if (exists("analysis_config", inherits = FALSE) &&
+	!is.null(analysis_config$script_dir)) {
+	normalizePath(analysis_config$script_dir, mustWork = TRUE)
 } else {
 	source_paths = vapply(sys.frames(), function(frame) {
 		if (is.null(frame$ofile)) "" else frame$ofile
 	}, character(1))
-	source_paths = source_paths[nzchar(source_paths)]
+	source_paths = source_paths[nzchar(source_paths) & file.exists(source_paths)]
 	if (length(source_paths) > 0) {
-		script_path = tail(source_paths, 1)
+		dirname(normalizePath(tail(source_paths, 1), mustWork = TRUE))
 	} else {
-		script_path = file.path(getwd(), "basic_statistics.r")
+		script_arg = grep("^--file=", commandArgs(trailingOnly = FALSE), value = TRUE)
+		if (length(script_arg) == 1) {
+			script_path = sub("^--file=", "", script_arg)
+			if (!file.exists(script_path)) {
+				stop("Could not locate the running analysis script.", call. = FALSE)
+			}
+			dirname(normalizePath(script_path, mustWork = TRUE))
+		} else {
+			getwd()
+		}
 	}
 }
-script_dir = dirname(normalizePath(script_path))
-source(file.path(script_dir, "common_statistics.r"), local = environment())
+common_statistics_path = file.path(script_dir, "common_statistics.r")
+if (!file.exists(common_statistics_path)) {
+	stop("common_statistics.r was not found beside the analysis script.", call. = FALSE)
+}
+source(common_statistics_path, local = environment())
 
 # Disable all warnings (mainly because they occur during library imports)
 options(warn = -1)
@@ -28,20 +41,28 @@ JAVA_PATH_DEF = Sys.getenv("JAVA_HOME")
 if (.Platform$OS.type == "windows") {
 	print(JAVA_PATH_DEF)
 
-	setwd(path.expand("~"))
+	home_dir = path.expand("~")
+	openjdk_zip = file.path(home_dir, "openjdk.zip")
+	java_install_dir = file.path(home_dir, paste0("Java_", Sys.getenv("USERNAME")))
 
-	if (!file.exists(paste(getwd(),"\\openjdk.zip", sep = ""))) {
+	if (!file.exists(openjdk_zip)) {
 		options(timeout = 600)
-		print(paste(getwd(),"\\openjdk.zip", sep = ""))
-		download.file("https://builds.openlogic.com/downloadJDK/openlogic-openjdk/22.0.2+9/openlogic-openjdk-22.0.2+9-windows-x64.zip", destfile = paste(getwd(),"\\openjdk.zip", sep = ""))
+		print(openjdk_zip)
+		download.file(
+			"https://builds.openlogic.com/downloadJDK/openlogic-openjdk/22.0.2+9/openlogic-openjdk-22.0.2+9-windows-x64.zip",
+			destfile = openjdk_zip
+		)
 	}
 
-	if (!file.exists(paste(getwd(),"\\Java_", Sys.getenv("USERNAME"), sep = ""))) {
-		dir.create(paste(getwd(),"\\Java_", Sys.getenv("USERNAME"), sep = ""), recursive = TRUE)
-		unzip(paste(getwd(),"\\openjdk.zip", sep = ""), exdir = paste(getwd(),"\\Java_", Sys.getenv("USERNAME"), sep = ""))
+	if (!file.exists(java_install_dir)) {
+		dir.create(java_install_dir, recursive = TRUE)
+		unzip(openjdk_zip, exdir = java_install_dir)
 	}
 
-	JAVA_PATH_DEF = paste(getwd(),"\\Java_", Sys.getenv("USERNAME"),"\\openlogic-openjdk-22.0.2+9-windows-x64", sep = "")
+	JAVA_PATH_DEF = file.path(
+		java_install_dir,
+		"openlogic-openjdk-22.0.2+9-windows-x64"
+	)
 	Sys.setenv(JAVA_HOME = JAVA_PATH_DEF)
 
 	path_pc = Sys.getenv("PATH")
@@ -60,8 +81,6 @@ if (.Platform$OS.type == "windows") {
 	JAVA_PATH_DEF = dirname(dirname(normalizePath(java_path)))
 	Sys.setenv(JAVA_HOME = JAVA_PATH_DEF)
 }
-
-setwd(path.expand("~"))
 
 # Install packages only if they are not already installed
 if (!requireNamespace("rootSolve", quietly = TRUE)) {
@@ -142,6 +161,14 @@ if (missing_analysis_settings) {
 	factor_columns = column_config$factor_columns
 }
 
+analysis_output_dir = analysis_config$output_dir
+if (is.null(analysis_output_dir)) analysis_output_dir = getwd()
+if (!dir.exists(analysis_output_dir)) {
+	stop("analysis_config$output_dir must be an existing directory.", call. = FALSE)
+}
+output_path = analysis_config$output_path
+if (is.null(output_path)) output_path = file.path(analysis_output_dir, "output.txt")
+
 print(a)
 print(num_of_buckets)
 print(nas_limit)
@@ -157,8 +184,6 @@ if (ncol(DATA1) != length(colClasses)) {
 		ncol(DATA1)
 	), call. = FALSE)
 }
-output_path = analysis_config$output_path
-if (is.null(output_path)) output_path = file.path(getwd(), "output.txt")
 sink(output_path, split = isTRUE(analysis_config$split_output))
 DATA1 = convert_columns_to_factors(DATA1, factor_columns)
 
@@ -170,10 +195,11 @@ print("Question 1a")
 print_all_statistics(DATA1)
 
 # Save datafrane in an RDS file for backup
-saveRDS(DATA1, "DATA1.rds")
+DATA1_rds_path = file.path(analysis_output_dir, "DATA1.rds")
+saveRDS(DATA1, DATA1_rds_path)
 
 # Create a deep copy of DATA1 in DATA2
-DATA2 = readRDS("DATA1.rds")
+DATA2 = readRDS(DATA1_rds_path)
 
 all_stats = print_all_detailed_stats(DATA2, num_of_buckets, num_rows, num_cols, open_plot)
 
@@ -225,10 +251,11 @@ columns=which(nas_per_column >= nas_limit)
 DATA2 = replace_column_value_with_median(DATA2, columns, "STARS")
 
 # Save datafrane in an RDS file for backup
-saveRDS(DATA2, "DATA2.rds")
+DATA2_rds_path = file.path(analysis_output_dir, "DATA2.rds")
+saveRDS(DATA2, DATA2_rds_path)
 
 # Read the RDS data file containing DATA2
-DATA2 = readRDS("DATA2.rds")
+DATA2 = readRDS(DATA2_rds_path)
 
 attach(DATA2)
 # with(DATA2, {
