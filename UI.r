@@ -17,6 +17,171 @@ supported_col_classes <- c(
 )
 max_excel_bytes <- 50 * 1024^2
 
+#' Select an XLSX workbook with a file picker attached to its parent window.
+#'
+#' @param parent Parent Tk window that remains blocked while the picker is open.
+#' @return The selected workbook path, or `NULL` if the picker is cancelled.
+#' @details Requires the `tcltk` package and an interactive R session.
+read_input <- function(parent) {
+	if (!interactive()) {
+		stop("An XLSX workbook can only be selected in an interactive session.", call. = FALSE)
+	}
+	if (!requireNamespace("tcltk", quietly = TRUE)) {
+		stop("The tcltk package is required to select an XLSX workbook.", call. = FALSE)
+	}
+
+	repeat {
+		xlsx_path <- tcltk::tclvalue(tcltk::tkgetOpenFile(
+			parent = parent,
+			title = "Select an .xlsx file containing the formatted data"
+		))
+		if (!nzchar(xlsx_path)) {
+			return(NULL)
+		}
+		if (tolower(tools::file_ext(xlsx_path)) == "xlsx") {
+			setwd(dirname(xlsx_path))
+			return(xlsx_path)
+		}
+		tcltk::tkmessageBox(
+			parent = parent,
+			title = "Invalid file",
+			message = "Please select an .xlsx file.",
+			icon = "error",
+			type = "ok"
+		)
+	}
+}
+
+#' Collect the workbook and column settings in an interactive dialog.
+#'
+#' @param xlsx_path Optional workbook path to show in the read-only field.
+#' @param colClasses Optional comma-separated column classes to prefill.
+#' @param factor_columns Optional factor-column names to prefill.
+#' @return A list containing `xlsx_path`, `colClasses`, and `factor_columns`.
+#' @details Both column settings and a workbook path are required.
+read_analysis_columns <- function(
+	xlsx_path = NULL,
+	colClasses = NULL,
+	factor_columns = NULL
+) {
+	if (!interactive()) {
+		stop("Analysis settings can only be collected in an interactive session.", call. = FALSE)
+	}
+	if (!requireNamespace("tcltk", quietly = TRUE)) {
+		stop("The tcltk package is required to enter analysis settings.", call. = FALSE)
+	}
+
+	window <- tcltk::tktoplevel()
+	tcltk::tkwm.title(window, "Analysis settings")
+	tcltk::tkwm.protocol(window, "WM_DELETE_WINDOW", function() tcltk::tkdestroy(window))
+
+	tcltk::tkgrid(tcltk::tklabel(window, text = "Excel workbook (required)"),
+		row = 0, column = 0, columnspan = 2, sticky = "w", padx = 8, pady = c(8, 2))
+	xlsx_value <- tcltk::tclVar(if (is.null(xlsx_path)) "" else xlsx_path)
+	xlsx_entry <- tcltk::tkentry(
+		window,
+		textvariable = xlsx_value,
+		width = 70,
+		state = "readonly"
+	)
+	tcltk::tkgrid(xlsx_entry, row = 1, column = 0, sticky = "ew", padx = 8)
+	browse_button <- tcltk::tkbutton(window, text = "Browse...", command = function() {
+		selected_path <- read_input(parent = window)
+		if (!is.null(selected_path)) {
+			tcltk::tclvalue(xlsx_value) <- selected_path
+		}
+	})
+	tcltk::tkgrid(browse_button, row = 1, column = 1, sticky = "e", padx = 8)
+
+	tcltk::tkgrid(tcltk::tklabel(
+		window,
+		text = "Column classes (comma-separated: numeric, character, integer, logical, Date, POSIXct)"
+	), row = 2, column = 0, columnspan = 2, sticky = "w", padx = 8, pady = c(8, 2))
+	classes_default <- if (is.null(colClasses)) "" else paste(colClasses, collapse = ", ")
+	classes_value <- tcltk::tclVar(classes_default)
+	classes_entry <- tcltk::tkentry(window, textvariable = classes_value, width = 70)
+	tcltk::tkgrid(classes_entry, row = 3, column = 0, columnspan = 2, sticky = "ew", padx = 8)
+
+	tcltk::tkgrid(tcltk::tklabel(
+		window,
+		text = "Factor columns (comma-separated names; enter [] for none)"
+	), row = 4, column = 0, columnspan = 2, sticky = "w", padx = 8, pady = c(8, 2))
+	factors_default <- if (is.null(factor_columns)) {
+		""
+	} else if (length(factor_columns) == 0L) {
+		"[]"
+	} else {
+		paste(factor_columns, collapse = ", ")
+	}
+	factors_value <- tcltk::tclVar(factors_default)
+	factors_entry <- tcltk::tkentry(window, textvariable = factors_value, width = 70)
+	tcltk::tkgrid(factors_entry, row = 5, column = 0, columnspan = 2, sticky = "ew", padx = 8)
+
+	status_label <- tcltk::tklabel(
+		window,
+		text = "Workbook, classes, and factor columns are required."
+	)
+	tcltk::tkgrid(status_label, row = 6, column = 0, columnspan = 2, sticky = "w", padx = 8, pady = c(6, 2))
+
+	result <- NULL
+	submit <- function() {
+		selected_path <- trimws(tcltk::tclvalue(xlsx_value))
+		classes_text <- trimws(tcltk::tclvalue(classes_value))
+		factors_text <- trimws(tcltk::tclvalue(factors_value))
+		if (!nzchar(selected_path) || !file.exists(selected_path) ||
+			tolower(tools::file_ext(selected_path)) != "xlsx") {
+			tcltk::tkconfigure(status_label, text = "Select a valid .xlsx workbook using Browse.")
+			return(invisible(NULL))
+		}
+		if (!nzchar(classes_text) || !nzchar(factors_text)) {
+			tcltk::tkconfigure(status_label, text = "Both column settings are required.")
+			return(invisible(NULL))
+		}
+
+		classes <- trimws(strsplit(classes_text, ",", fixed = TRUE)[[1]])
+		factors <- if (factors_text == "[]") {
+			character()
+		} else {
+			trimws(strsplit(factors_text, ",", fixed = TRUE)[[1]])
+		}
+		if (any(!nzchar(classes)) || any(!classes %in% supported_col_classes)) {
+			tcltk::tkconfigure(
+				status_label,
+				text = paste(
+					"Use supported classes:",
+					paste(supported_col_classes, collapse = ", ")
+				)
+			)
+			return(invisible(NULL))
+		}
+		if (any(!nzchar(factors)) || anyDuplicated(factors)) {
+			tcltk::tkconfigure(
+				status_label,
+				text = "Factor column names must be non-empty and unique."
+			)
+			return(invisible(NULL))
+		}
+
+		result <<- list(
+			xlsx_path = selected_path,
+			colClasses = classes,
+			factor_columns = factors
+		)
+		tcltk::tkdestroy(window)
+		invisible(NULL)
+	}
+	ok_button <- tcltk::tkbutton(window, text = "OK", command = submit)
+	tcltk::tkgrid(ok_button, row = 7, column = 1, sticky = "e", padx = 8, pady = 8)
+	tcltk::tkgrid.columnconfigure(window, 0, weight = 1)
+	tcltk::tkfocus(classes_entry)
+	tcltk::tkwait.window(window)
+
+	if (is.null(result)) {
+		stop("Analysis settings dialog was closed before required fields were provided.", call. = FALSE)
+	}
+	result
+}
+
 project_dir <- Sys.getenv("DATA_STATS_PROJECT_DIR", unset = "")
 if (!nzchar(project_dir)) {
 	source_paths <- vapply(sys.frames(), function(frame) {

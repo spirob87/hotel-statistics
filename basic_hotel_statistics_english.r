@@ -121,14 +121,23 @@ num_cols = analysis_config$num_cols
 open_plot = if (is.function(analysis_config$open_plot)) analysis_config$open_plot else grDevices::dev.new
 colClasses = analysis_config$colClasses
 factor_columns = analysis_config$factor_columns
-if (is.null(colClasses) || is.null(factor_columns)) {
-	if (!interactive()) {
-		stop(
-			"analysis_config$colClasses and analysis_config$factor_columns are required for non-interactive execution.",
-			call. = FALSE
-		)
-	}
-	column_config = read_analysis_columns()
+xlsx_path = analysis_config$xlsx_path
+missing_analysis_settings = is.null(xlsx_path) ||
+	is.null(colClasses) || is.null(factor_columns)
+if (missing_analysis_settings && !interactive()) {
+	stop(
+		"analysis_config$xlsx_path, analysis_config$colClasses, and analysis_config$factor_columns are required for non-interactive execution.",
+		call. = FALSE
+	)
+}
+if (missing_analysis_settings) {
+	source(file.path(script_dir, "UI.r"), local = environment())
+	column_config = read_analysis_columns(
+		xlsx_path = xlsx_path,
+		colClasses = colClasses,
+		factor_columns = factor_columns
+	)
+	xlsx_path = column_config$xlsx_path
 	colClasses = column_config$colClasses
 	factor_columns = column_config$factor_columns
 }
@@ -140,14 +149,6 @@ print(num_rows)
 print(num_cols)
 print(colClasses)
 
-xlsx_path = analysis_config$xlsx_path
-if (is.null(xlsx_path)) {
-	if (!interactive()) {
-		stop("analysis_config$xlsx_path is required for non-interactive execution.", call. = FALSE)
-	}
-	library(tcltk)
-	xlsx_path = read_input()
-}
 DATA1 = read.xlsx(xlsx_path, sheetIndex = 1, colClasses = colClasses)
 if (ncol(DATA1) != length(colClasses)) {
 	stop(sprintf(

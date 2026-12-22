@@ -189,9 +189,9 @@ source("common_statistics.r")
 
 The functions use base R plus `DescTools` for descriptive measures and
 binomial intervals, `car` for VIF, and `lmtest` for the Durbin-Watson test.
-`read_input()` additionally needs `tcltk` and an interactive desktop. The
-analysis script loads these packages before using the helpers. When calling
-the helpers directly, load the packages used by the functions you need:
+The interactive workbook picker and settings dialog are defined in `UI.r`;
+they additionally need `tcltk` and an interactive desktop. When calling the
+shared helpers directly, load the packages used by the functions you need:
 
 ```r
 library(DescTools) # descriptive statistics and confidence intervals
@@ -201,10 +201,11 @@ library(lmtest)    # Durbin-Watson test
 
 ### Input and data inspection
 
-- **`read_input()`** — Opens a file picker, repeats until an `.xlsx` file is
-  selected, changes the working directory to that workbook's folder, and
-  returns the selected path. Use this for interactive runs; API or other
-  non-interactive callers should pass the workbook path directly instead.
+- **Interactive workbook picker (`UI.r`)** — The read-only workbook path has a
+  **Browse...** button that opens a parented file picker. It repeats until an
+  `.xlsx` file is selected, changes the working directory to that workbook's
+  folder, and returns the selected path. API or other non-interactive callers
+  should pass the workbook path directly instead.
 - **`convert_columns_to_factors(data, factor_columns)`** — Returns a copy of
   `data` with the named columns converted to factors. `data` is the imported
   data frame and `factor_columns` is a character vector of categorical column
@@ -585,9 +586,11 @@ security claims about the artifact.
 
 ## Important file behavior
 
-The interactive file picker changes the working directory to the workbook's
-folder, then asks for the comma-separated column classes and factor-column
-names in a required-fields dialog. The analysis writes `DATA1.rds`, `DATA2.rds`, and `output.txt` there,
+Interactive runs show a required-fields dialog with a read-only workbook path
+and **Browse...** button, followed by fields for comma-separated column
+classes and factor-column names. The file picker blocks its parent dialog and
+changes the working directory to the selected workbook's folder. The analysis
+writes `DATA1.rds`, `DATA2.rds`, and `output.txt` there,
 overwriting files with those names if they already exist. It does **not**
 automatically delete other `.rds` files; `delete_rds_files()` is a separate,
 manual helper. For API runs, the script writes the RDS backups in the
