@@ -1,3 +1,11 @@
+# This file defines the Plumber API and the interactive workbook/settings
+# dialogs used by the standalone analysis script.
+#* @apiTitle Hotel Statistics API
+#* @apiDescription Analyze an uploaded hotel workbook. The analyze operation
+#*   requires an XLSX workbook, an R type for every worksheet column, and the
+#*   names of columns that should be treated as categorical factors.
+
+# Packages needed by the analysis script when it is run as an API request.
 required_packages <- c(
 	"jsonlite", "xlsx", "DescTools", "car", "lmtest"
 )
@@ -12,16 +20,22 @@ if (length(missing_packages) > 0) {
 	)
 }
 
+# These are the R column types that both the API and interactive dialog accept.
 supported_col_classes <- c(
 	"numeric", "character", "integer", "logical", "Date", "POSIXct"
 )
+# Reject oversized workbook requests before copying their contents to disk.
 max_excel_bytes <- 50 * 1024^2
 
 #' Select an XLSX workbook with a file picker attached to its parent window.
 #'
-#' @param parent Parent Tk window that remains blocked while the picker is open.
-#' @return The selected workbook path, or `NULL` if the picker is cancelled.
-#' @details Requires the `tcltk` package and an interactive R session.
+#' @param parent Tk window that owns the picker. The parent cannot be used while
+#'   its file picker is open.
+#' @return The selected workbook's full path, or `NULL` if the user cancels.
+#' @details Retries after an invalid extension. A valid selection changes the
+#'   working directory to the workbook's folder so interactive output files
+#'   are written alongside the workbook. Requires `tcltk` and an interactive
+#'   session.
 read_input <- function(parent) {
 	if (!interactive()) {
 		stop("An XLSX workbook can only be selected in an interactive session.", call. = FALSE)
@@ -54,11 +68,22 @@ read_input <- function(parent) {
 
 #' Collect the workbook and column settings in an interactive dialog.
 #'
-#' @param xlsx_path Optional workbook path to show in the read-only field.
-#' @param colClasses Optional comma-separated column classes to prefill.
-#' @param factor_columns Optional factor-column names to prefill.
-#' @return A list containing `xlsx_path`, `colClasses`, and `factor_columns`.
-#' @details Both column settings and a workbook path are required.
+#' @param xlsx_path Optional existing workbook path used to prefill the
+#'   read-only path field.
+#' @param colClasses Optional vector of R column types used to prefill the
+#'   classes field. Types correspond positionally to worksheet columns.
+#' @param factor_columns Optional vector of column names used to prefill the
+#'   factor field. An empty vector is displayed as `[]`, meaning no columns
+#'   should be converted to factors.
+#' @return A list with `xlsx_path` (the selected workbook path), `colClasses`
+#'   (one supported R type per worksheet column), and `factor_columns` (the
+#'   selected categorical column names).
+#' @details The workbook path is read-only and can only be set with **Browse**,
+#'   which calls \code{read_input()}. Class and factor lists are
+#'   comma-separated.
+#'   The user cannot submit until all required values are valid; unsupported
+#'   types, empty entries, and duplicate factor names are rejected in the
+#'   dialog. Requires `tcltk` and an interactive session.
 read_analysis_columns <- function(
 	xlsx_path = NULL,
 	colClasses = NULL,
@@ -125,6 +150,7 @@ read_analysis_columns <- function(
 
 	result <- NULL
 	submit <- function() {
+		# Keep the dialog open until the workbook and both mappings are valid.
 		selected_path <- trimws(tcltk::tclvalue(xlsx_value))
 		classes_text <- trimws(tcltk::tclvalue(classes_value))
 		factors_text <- trimws(tcltk::tclvalue(factors_value))
@@ -182,6 +208,8 @@ read_analysis_columns <- function(
 	result
 }
 
+# Resolve application files once, independently of any later workbook or
+# request working-directory changes.
 project_dir <- Sys.getenv("DATA_STATS_PROJECT_DIR", unset = "")
 if (!nzchar(project_dir)) {
 	source_paths <- vapply(sys.frames(), function(frame) {
@@ -199,6 +227,12 @@ if (!file.exists(analysis_script)) {
 	stop("basic_hotel_statistics_english.r was not found beside UI.r.", call. = FALSE)
 }
 
+#' Read one non-empty query parameter or use its default.
+#'
+#' @param request Plumber request containing query arguments.
+#' @param name Name of the query parameter.
+#' @param default Value returned when the parameter is absent or empty.
+#' @return A scalar character value or \code{default}.
 query_value <- function(request, name, default) {
 	value <- request$argsQuery[[name]]
 	if (is.null(value) || length(value) != 1L || is.na(value) || !nzchar(value)) {
@@ -207,6 +241,16 @@ query_value <- function(request, name, default) {
 	as.character(value)
 }
 
+#' Parse a strictly positive numeric query parameter.
+#'
+#' @param request Plumber request containing query arguments.
+#' @param name Name of the query parameter.
+#' @param default Default value when the parameter is absent.
+#' @param integer Whether the result must be a whole number within R's integer
+#'   range.
+#' @return A positive numeric or integer value.
+#' @details Invalid, infinite, non-positive, or non-integer values (when
+#'   \code{integer = TRUE}) stop the request with a parameter-specific error.
 parse_positive_number <- function(request, name, default, integer = FALSE) {
 	value <- query_value(request, name, as.character(default))
 	parsed <- suppressWarnings(as.numeric(value))
@@ -222,6 +266,13 @@ parse_positive_number <- function(request, name, default, integer = FALSE) {
 	if (integer) as.integer(parsed) else parsed
 }
 
+#' Parse an integer query parameter that may be zero.
+#'
+#' @param request Plumber request containing query arguments.
+#' @param name Name of the query parameter.
+#' @param default Default value when the parameter is absent.
+#' @return A non-negative integer.
+#' @details Rejects negative, fractional, infinite, and out-of-range values.
 parse_nonnegative_integer <- function(request, name, default) {
 	value <- query_value(request, name, as.character(default))
 	parsed <- suppressWarnings(as.numeric(value))
@@ -235,6 +286,15 @@ parse_nonnegative_integer <- function(request, name, default) {
 	as.integer(parsed)
 }
 
+#' Parse a JSON query parameter containing strings.
+#'
+#' @param request Plumber request containing query arguments.
+#' @param name Name of the query parameter.
+#' @param default Value to return when the parameter is absent.
+#' @param allow_empty Whether an explicitly supplied empty JSON array is valid.
+#' @return A character vector.
+#' @details Each item must be a non-empty JSON string. Malformed JSON, other
+#'   JSON types, and empty arrays (unless allowed) stop the request.
 parse_string_array <- function(request, name, default, allow_empty = FALSE) {
 	value <- query_value(request, name, NULL)
 	if (is.null(value)) {
@@ -263,6 +323,12 @@ parse_string_array <- function(request, name, default, allow_empty = FALSE) {
 	unlist(values, use.names = FALSE)
 }
 
+#' Parse and validate the required worksheet column types.
+#'
+#' @param request Plumber request containing the \code{colClasses} query.
+#' @return A character vector containing supported R column types.
+#' @details Requires a non-empty JSON string array. Its length is checked
+#'   against the uploaded worksheet after import.
 parse_col_classes <- function(request) {
 	classes <- parse_string_array(request, "colClasses", NULL)
 	if (is.null(classes)) {
@@ -277,6 +343,13 @@ parse_col_classes <- function(request) {
 	classes
 }
 
+#' Parse and validate the required factor-column names.
+#'
+#' @param request Plumber request containing the \code{factor_columns} query.
+#' @return A character vector of column names; an explicit \code{[]} returns an
+#'   empty vector and means no conversion is requested.
+#' @details The field itself is required. Duplicate names are rejected here;
+#'   missing names in the workbook are reported by the analysis helper.
 parse_factor_columns <- function(request) {
 	columns <- parse_string_array(
 		request, "factor_columns", NULL, allow_empty = TRUE
@@ -290,6 +363,12 @@ parse_factor_columns <- function(request) {
 	columns
 }
 
+#' Copy the analysis transcript into the service log.
+#'
+#' @param path Text file written by the analysis script.
+#' @return Invisibly returns \code{NULL}.
+#' @details Reads and logs one line at a time so the analysis can be observed
+#'   while a request is being processed.
 log_analysis_output <- function(path) {
 	connection <- file(path, open = "rt")
 	on.exit(close(connection), add = TRUE)
@@ -306,6 +385,10 @@ log_analysis_output <- function(path) {
 	}
 }
 
+#' Escape plain text before embedding it in an HTML text node.
+#'
+#' @param text Character text to escape.
+#' @return HTML-safe text with markup-sensitive characters encoded.
 escape_html <- function(text) {
 	text <- gsub("&", "&amp;", text, fixed = TRUE)
 	text <- gsub("<", "&lt;", text, fixed = TRUE)
@@ -314,6 +397,17 @@ escape_html <- function(text) {
 	gsub("'", "&#39;", text, fixed = TRUE)
 }
 
+#' Turn the analysis transcript and captured plots into an HTML report.
+#'
+#' @param analysis_path Printed transcript produced by the analysis script.
+#' @param clean_path Destination for the transcript with plot markers removed.
+#' @param report_path Destination for the HTML report.
+#' @param plots_dir Directory containing the PNGs referenced by plot markers.
+#' @return Invisibly returns \code{NULL}; writes the cleaned transcript and
+#'   report to the supplied paths.
+#' @details Each \code{[[ANALYSIS_PLOT:NNN]]} marker is replaced by the
+#'   corresponding plot image. A missing referenced image is an error. All
+#'   other transcript lines are escaped before being placed in the HTML report.
 build_analysis_report <- function(analysis_path, clean_path, report_path, plots_dir) {
 	input <- file(analysis_path, open = "rt", encoding = "UTF-8")
 	clean <- file(clean_path, open = "wt", encoding = "UTF-8")
@@ -379,7 +473,23 @@ build_analysis_report <- function(analysis_path, clean_path, report_path, plots_
 	writeLines(c("</body>", "</html>"), report)
 }
 
+#' Run one workbook analysis and package its outputs.
+#'
+#' @param excel_bytes Raw bytes of an XLSX workbook.
+#' @param parameters List of validated analysis options. It must include
+#'   \code{colClasses} and \code{factor_columns}; optional settings include
+#'   \code{a}, \code{num_of_buckets}, \code{num_rows}, \code{num_cols}, and
+#'   \code{nas_limit}.
+#' @return Raw bytes of a ZIP archive containing the analysis transcript, HTML
+#'   report, RDS snapshots, and captured PNG plots.
+#' @details Creates a unique temporary directory for each request, writes the
+#'   uploaded workbook there, and runs the analysis script in an isolated
+#'   environment with service-specific paths and a plot-capture function.
+#'   The transcript is logged and converted to HTML before the results are
+#'   archived. The temporary directory, output sink, and plot devices are
+#'   cleaned up on both success and failure.
 run_analysis <- function(excel_bytes, parameters) {
+	# All intermediate and final files for this request stay in this directory.
 	working_dir <- tempfile("data-analysis-")
 	if (!dir.create(working_dir)) {
 		stop("Could not create a temporary analysis directory.", call. = FALSE)
@@ -402,12 +512,14 @@ run_analysis <- function(excel_bytes, parameters) {
 	open_plot <- function(...) {
 		plot_number <<- plot_number + 1L
 		plot_path <- file.path(plots_dir, sprintf("plot-%03d.png", plot_number))
+		# The report builder replaces this transcript marker with the saved PNG.
 		cat(sprintf("\n[[ANALYSIS_PLOT:%03d]]\n", plot_number))
 		grDevices::png(filename = plot_path, width = 1600, height = 1000, res = 144)
 		plot_devices <<- c(plot_devices, grDevices::dev.cur())
 		invisible(grDevices::dev.cur())
 	}
 	close_plot_devices <- function() {
+		# Close only devices created by this request, not unrelated R devices.
 		open_devices <- grDevices::dev.list()
 		for (device in rev(plot_devices)) {
 			if (!is.null(open_devices) && device %in% open_devices) {
@@ -419,6 +531,7 @@ run_analysis <- function(excel_bytes, parameters) {
 
 	sink_depth <- sink.number()
 	on.exit({
+		# Restore process resources even if sourcing or packaging the analysis fails.
 		while (sink.number() > sink_depth) {
 			sink()
 		}
@@ -426,6 +539,7 @@ run_analysis <- function(excel_bytes, parameters) {
 		unlink(working_dir, recursive = TRUE)
 	}, add = FALSE)
 
+	# Keep analysis objects out of the Plumber handler's environment.
 	analysis_env <- new.env(parent = globalenv())
 	analysis_env$analysis_config <- c(parameters, list(
 		xlsx_path = xlsx_path,
@@ -476,6 +590,13 @@ run_analysis <- function(excel_bytes, parameters) {
 	readBin(zip_path, what = "raw", n = as.integer(zip_size))
 }
 
+#' Extract workbook bytes from a supported HTTP request body.
+#'
+#' @param request Plumber request with multipart or raw-binary body content.
+#' @return Raw XLSX bytes.
+#' @details Multipart requests must provide a file part named \code{xlsx};
+#'   non-multipart requests are treated as raw XLSX bodies. This helper extracts
+#'   bytes only. The route validates the XLSX signature and upload size.
 uploaded_excel_bytes <- function(request) {
 	content_type <- request$HTTP_CONTENT_TYPE
 	if (is.null(content_type)) {
@@ -493,21 +614,26 @@ uploaded_excel_bytes <- function(request) {
 	request$bodyRaw
 }
 
-#* API health check
+#* Check that the Hotel Statistics API is running.
+#*
+#* Returns a small status value without accessing analysis data.
 #* @get /health
 function() {
 	list(status = "ok")
 }
 
 #* Run the statistical analysis on an uploaded XLSX workbook.
-#* @param a Positive replacement value used by the log-transformed models.
-#* @param num_of_buckets Positive integer number of histogram buckets.
-#* @param colClasses Required URL-encoded JSON array with one R type per Excel column.
-#* @param factor_columns Required URL-encoded JSON array of column names to convert to factors. Use [] for none.
-#* @param num_rows Number of plot rows per figure.
-#* @param num_cols Number of plot columns per figure.
-#* @param nas_limit Minimum number of missing values required to replace a column.
-#* @param xlsx:file* XLSX workbook to analyze.
+#* Accepts a workbook upload and analysis options, then returns a ZIP archive
+#* containing the text results, HTML report, data snapshots, and plots.
+#* @param a Positive replacement value used by log-transformed models. Default: 1.00001.
+#* @param num_of_buckets Positive integer number of histogram buckets. Default: 10.
+#* @param colClasses Required URL-encoded JSON string array with one supported R type per worksheet column, in worksheet order.
+#* @param factor_columns Required URL-encoded JSON string array of worksheet column names to convert to factors. Use [] for none.
+#* @param num_rows Positive integer number of plot rows per figure. Default: 2.
+#* @param num_cols Positive integer number of plot columns per figure. Default: 3.
+#* @param nas_limit Non-negative integer minimum NA count for a column to be imputed. Default: 10.
+#* @param xlsx:file* Required XLSX workbook, no larger than 50 MiB. Raw XLSX request bodies are also accepted by clients.
+#* @response 200 Returns the analysis ZIP archive as an attachment.
 #* @parser multi
 #* @parser octet
 #* @serializer octet
